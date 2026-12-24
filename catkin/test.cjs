@@ -300,7 +300,9 @@ run(`
 `)
 storage['catkin-options']=JSON.stringify({theme:'dark',crosses:true})
 run(`
- assert.equal(prefs.theme,'dark')
+ assert.equal(prefs.theme,'paper')
+ assert.equal(prefs.appearance,'dark')
+ assert.equal(document.body.dataset.mode,'dark')
  assert(!('crosses' in prefs))
  assert(cells[0].innerHTML.includes('class="dot"'))
  prefs.shade=false
@@ -311,6 +313,45 @@ run(`
  assert.equal(values()[0],1)
 `)
 console.log('Pastel regions, unshaded dots, saved marks and legacy preferences passed')
+}
+
+// Device changes must not redraw a move, disturb an active board or override a manual selection.
+{
+ const storage={}
+ const run=(dark,code)=>vm.runInNewContext(mock+`
+ const media={matches:dark,addEventListener(event,fn){assert.equal(event,'change');this.change=fn}}
+ window.matchMedia=q=>q==='(prefers-color-scheme: dark)'?media:{matches:false}
+ `+src+'\n'+code,{require,storage,performance,location:{hash:''},dark})
+ run(true,`
+ assert.equal(document.body.dataset.mode,'dark')
+ assert.equal(document.body.dataset.theme,'pastel')
+ cells[0].onclick()
+ const before=JSON.stringify(state)
+ media.matches=false;media.change()
+ assert.equal(document.body.dataset.mode,'light')
+ assert.equal(JSON.stringify(state),before)
+ $('#prefs').onclick()
+ assert.equal($('#appearance').value,'system')
+ $('#appearance').value='dark';$('#appearance').onchange()
+ assert.equal(document.body.dataset.mode,'dark')
+ `)
+ run(false,`
+ assert.equal(document.body.dataset.mode,'dark')
+ $('#prefs').onclick()
+ $('#theme').value='grey';$('#theme').onchange()
+ $('#appearance').value='light';$('#appearance').onchange()
+ media.matches=true;media.change()
+ assert.equal(document.body.dataset.mode,'light')
+ `)
+ run(true,`
+ assert.equal(document.body.dataset.mode,'light')
+ $('#prefs').onclick()
+ $('#appearance').value='system';$('#appearance').onchange()
+ assert.equal(document.body.dataset.mode,'dark')
+ assert.equal(document.body.dataset.theme,'grey')
+ assert.equal(values()[0],2)
+ `)
+ console.log('Device appearance, manual overrides, persistence and palette independence passed')
 }
 
 // Check adjacent regions on every numbered board and a year of daily puzzles.
