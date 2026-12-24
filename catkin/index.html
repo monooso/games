@@ -468,7 +468,7 @@ let hinted=-1
 function drawCell(i,v){
  const b=cells[i],type=['empty','cat','marked'][v[i]]
  b.setAttribute('data-shade',prefs.shade?shades[i]:0)
- b.innerHTML=(prefs.letters?(v[i]?'<small>'+letter(i)+'</small>':letter(i)):'')+(v[i]?'<svg class="'+type.replace('marked','cross')+'"><use href="#'+(v[i]===1?'cat':'cross')+'"/></svg>':'')
+ b.innerHTML=(prefs.letters?'<small>'+letter(i)+'</small>':'')+(v[i]?'<svg class="'+type.replace('marked','cross')+'"><use href="#'+(v[i]===1?'cat':'cross')+'"/></svg>':'')
  b.classList.toggle('hinted',i===hinted)
  if(i===hinted)b.innerHTML+='<svg aria-hidden="true" class="bulb"><use href="#hint"/></svg>'
  b.setAttribute('aria-label',(i===hinted?(v[i]?'Hint, cat placed. ':'Hint, cat removed. '):'')+'Row '+(row(i)+1)+', column '+(col(i)+1)+', region '+letter(i)+', '+type)
