@@ -38,6 +38,7 @@ main{padding-bottom:max(12px,env(safe-area-inset-bottom))}
 #timer svg{width:16px;height:16px}
 .mast{position:relative;margin-top:clamp(20px,calc(12svh - 56px),72px);padding-bottom:17px}
 h1,h2{font:bold clamp(30px,min(8.6vw,5.1svh),44px)/1.13 Georgia,serif;letter-spacing:-1.3px;margin:0}
+h1{font-weight:400;letter-spacing:-.02em}
 time{font-size:clamp(13px,3.6vw,15px);color:var(--muted);display:block;margin-top:6px;font-weight:500;line-height:1.4;max-width:64%}
 #nap{stroke-width:2.8;position:absolute;right:0;bottom:-5px;width:36%;height:auto;z-index:2;color:#191b20;pointer-events:none}
 #board{aspect-ratio:1;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);border:3px solid var(--ink);border-radius:15px;overflow:hidden;box-shadow:0 5px 0 #213b3512;position:relative;container-type:inline-size;background:var(--tile)}
@@ -395,7 +396,8 @@ $('#daily').setAttribute('aria-pressed',!level)
 $('#levels').setAttribute('aria-pressed',!!level)
 if(level){
  write('catkin-recent',order[level-1])
- $('h1').textContent='Level '+level
+ $('h1').textContent=String(level)
+ $('h1').setAttribute('aria-label','Level '+level)
  document.title='Catkin · Level '+level
 }
 function nextLevel(start){
