@@ -139,7 +139,7 @@ for(const n of [0,1,71,100,200,300,400,500]){
  tap(bad);assert(state.done)
  `,ctx)
 }
-console.log('Cross-first taps, unrestricted placement, extra cats, undo and hints passed')
+console.log('Mark-first taps, unrestricted placement, extra cats, undo and hints passed')
 }
 
 {
@@ -168,7 +168,7 @@ for(const n of [0,1,71,100,200,300,400,500]){
  state.moves=[];render()
  }
  down(0);board.onpointermove(ev(size-1));assert.equal(state.moves.length,0)
- assert(cells[2].innerHTML.includes('cross'))
+ assert(cells[2].innerHTML.includes('class="dot"'))
  board.onpointermove(ev(finalCell));up(0,finalCell)
  assert.equal(state.moves.length,1)
  for(const i of indices)assert.equal(values()[i],!row(i)||col(i)===size-1?2:0)
@@ -181,7 +181,7 @@ for(const n of [0,1,71,100,200,300,400,500]){
  assert.equal(values()[1],1);assert.equal(values()[2],2);assert.equal(values()[0],2)
  $('#back').onclick();assert.equal(values()[0],0);assert.equal(values()[1],1)
  down(0);board.onpointermove(ev(finalCell));board.onpointercancel(ev(finalCell))
- assert.equal(values()[finalCell],0);assert(!cells[finalCell].innerHTML.includes('cross'))
+ assert.equal(values()[finalCell],0);assert(!cells[finalCell].innerHTML.includes('class="dot"'))
  down(1);up(1,1);assert.equal(values()[1],0)
  `,ctx)
 }
@@ -281,6 +281,38 @@ console.log('All 500 hint paths passed')
 }
 
 {
+
+{
+const storage={}
+const run=code=>vm.runInNewContext(mock+'\n'+src+'\n'+code,{require,storage,performance,location:{hash:'#level-500'}})
+run(`
+ assert.equal(prefs.theme,'pastel')
+ const tones=new Set()
+ for(const i of indices){
+ cells[i].setAttribute=(key,val)=>{if(key==='data-shade')tones.add(val)}
+ }
+ cells[0].onclick()
+ assert.equal(tones.size,size)
+ assert(cells[0].innerHTML.includes('class="dot"'))
+ $('#prefs').onclick()
+ $('#crosses').checked=true
+ $('#crosses').onchange()
+ assert(cells[0].innerHTML.includes('#cross'))
+ assert.equal(values()[0],2)
+`)
+run(`
+ assert(cells[0].innerHTML.includes('#cross'))
+ prefs.crosses=false
+ prefs.shade=false
+ cells[0].setAttribute=(key,val)=>{if(key==='data-shade')assert.equal(val,0)}
+ render()
+ assert(cells[0].innerHTML.includes('class="dot"'))
+ cells[0].onclick()
+ assert.equal(values()[0],1)
+`)
+console.log('Pastel regions, unshaded dots, saved marks and cross preference passed')
+}
+
 // Check adjacent regions on every numbered board and a year of daily puzzles.
 const {generate,assignShades} = vm.runInNewContext(mock+'\n'+src+'\n;({generate,assignShades})',
  {require,storage:{},location:{hash:''},performance})
