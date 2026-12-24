@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Catkin",
+  "short_name": "Catkin",
+  "description": "Daily cat logic puzzles and 500 levels, playable offline.",
+  "lang": "en-GB",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf7ef",
+  "theme_color": "#275853",
+  "icons": [
+    {"src": "catkin-192.png", "type": "image/png", "sizes": "192x192"},
+    {"src": "catkin-512.png", "type": "image/png", "sizes": "512x512"},
+    {"src": "catkin-maskable.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable"}
+  ]
+}

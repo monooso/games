@@ -322,3 +322,66 @@ console.log(bank.length,'levels + 365 daily,',edges,'borders passed')
   "assert(supportsHaptics);prefs.haptics=true;vibrateForMove('tap')")
  console.log('Android haptics, drag throttle, completion, opt-out and unsupported devices passed')
 }
+
+// Simulate separate browser and installed-app storage.
+{
+ const storage={}
+ const api=vm.runInNewContext(mock+'\n'+src+`
+ Object.defineProperty(localStorage,'length',{get:()=>Object.keys(storage).length})
+ localStorage.key=i=>Object.keys(storage)[i]
+ play(0,2)
+ award(1,1)
+ ;({backup,restore,key})
+ `,{require,storage,performance,navigator:{},location:{hash:'#level-1'}})
+ const file=JSON.parse(JSON.stringify(api.backup()))
+ const original=storage[api.key]
+ for(const k in storage)delete storage[k]
+ storage['catkin-stars-38']='2'
+ api.restore(file)
+ assert.equal(storage[api.key],original)
+ assert.equal(storage['catkin-stars-38'],'2')
+ storage[api.key]=JSON.stringify({started:true,hints:3})
+ api.restore(file)
+ assert.equal(JSON.parse(storage[api.key]).hints,3)
+ assert.throws(()=>api.restore({...file,games:{other:{}}}))
+ console.log('Backup round trip, star merge and save protection passed')
+}
+
+async function testOffline(){
+ const root='https://example.org/catkin/'
+ const listeners={},cached=new Map()
+ const cache={
+  async addAll(requests){
+   for(const request of requests){
+    const file=request.url.slice(root.length)||'index.html'
+    cached.set(request.url,new Response(fs.readFileSync(path.join(__dirname,file))))
+   }
+  },
+  async put(key,value){cached.set(key,value)},
+  async match(key){return cached.get(key)?.clone()}
+ }
+ let online=false
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'sw.js'),'utf8'),{
+  URL,Request,Response,
+  self:{registration:{scope:root},addEventListener:(name,fn)=>listeners[name]=fn,skipWaiting(){},clients:{claim(){}}},
+  caches:{open:async()=>cache,keys:async()=>[]},
+  fetch:async()=>{if(!online)throw Error('Offline');return new Response('new release',{headers:{'Content-Type':'text/html'}})}
+ })
+ for(const name of ['install','activate']){
+  await new Promise(resolve=>listeners[name]({waitUntil:resolve}))
+ }
+ const load=async url=>(await new Promise(resolve=>listeners.fetch({request:new Request(url),respondWith:resolve}))).text()
+ assert.equal(await load(root+'#level-26'),html)
+ const manifest=JSON.parse(await load(root+'manifest.webmanifest'))
+ for(const icon of manifest.icons){
+  const png=fs.readFileSync(path.join(__dirname,icon.src))
+  assert.equal(png.readUInt32BE(16)+'x'+png.readUInt32BE(20),icon.sizes)
+  assert(cached.has(root+icon.src))
+ }
+ online=true
+ assert.equal(await load(root),'new release')
+ online=false
+ assert.equal(await load(root+'index.html'),'new release')
+ console.log('Manifest, icons, simulated offline launch and cache update passed')
+}
+testOffline().catch(error=>{console.error(error);process.exitCode=1})

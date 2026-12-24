@@ -14,9 +14,15 @@ Place one cat in each row, column and outlined region. Cats cannot touch, even d
 
 The daily puzzle changes at midnight UTC. Share your time and hint count without revealing the solution. The 500 numbered levels award one star for finishing with hints and two without. Replays keep your best rating. Daily results are separate.
 
+## Installation and offline play
+
+Open the hosted game and choose **Install & backup** below the board. On Android, use the install button when available or the browser menu. On iPhone, save a backup first, then use Safari’s Share menu to add Catkin to the Home Screen. Open the installed app online, choose **Offline play & backup** and restore the JSON file. Safari and the installed app can have separate saves. Backups transfer puzzle attempts and the best star ratings. Existing local attempts take priority.
+
+Wait for the offline ready message before disconnecting. New daily puzzles are generated on the device. Launch online to pick up updates. The downloaded HTML works independently, but installing the PWA requires HTTPS or localhost.
+
 ## Development
 
-Edit `catkin/index.html` here first. Commit changes here and use the committed file for publication. The hosted game is deployed separately. Browser storage is local to the site or file, so moving to another address can make progress appear empty.
+Edit `catkin/index.html` here first. Commit changes here and publish the committed HTML, manifest, service worker and four PNG files together. Keep them in the same directory. Bump the cache version in `sw.js` when changing the asset list. The hosted game is deployed separately. Browser storage is local to the site or file, so moving to another address can make progress appear empty.
 
 The position of a puzzle in `bank` determines its permanent, one-based save ID. The `order` array maps displayed levels to these IDs. Preserve existing IDs when changing the difficulty order. Each bank entry stores row-major region IDs, a colon and the solution column for each row, all zero-based.
 
