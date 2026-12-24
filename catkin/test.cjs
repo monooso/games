@@ -295,14 +295,14 @@ run(`
  assert.equal(tones.size,size)
  assert(cells[0].innerHTML.includes('class="dot"'))
  $('#prefs').onclick()
- $('#crosses').checked=true
- $('#crosses').onchange()
- assert(cells[0].innerHTML.includes('#cross'))
+ assert(!$('#content').innerHTML.includes('crosses'))
  assert.equal(values()[0],2)
 `)
+storage['catkin-options']=JSON.stringify({theme:'dark',crosses:true})
 run(`
- assert(cells[0].innerHTML.includes('#cross'))
- prefs.crosses=false
+ assert.equal(prefs.theme,'dark')
+ assert(!('crosses' in prefs))
+ assert(cells[0].innerHTML.includes('class="dot"'))
  prefs.shade=false
  cells[0].setAttribute=(key,val)=>{if(key==='data-shade')assert.equal(val,0)}
  render()
@@ -310,7 +310,7 @@ run(`
  cells[0].onclick()
  assert.equal(values()[0],1)
 `)
-console.log('Pastel regions, unshaded dots, saved marks and cross preference passed')
+console.log('Pastel regions, unshaded dots, saved marks and legacy preferences passed')
 }
 
 // Check adjacent regions on every numbered board and a year of daily puzzles.
