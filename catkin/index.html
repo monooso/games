@@ -205,7 +205,21 @@ const {regions,solution}=level?loadLevel():generate(Date.parse(day)/86400000)
 const $=s=>document.querySelector(s),dialog=$('dialog'),statusLine=$('#status')
 function read(k,defaultValue){try{return JSON.parse(localStorage.getItem(k))||defaultValue}catch{return defaultValue}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
-const prefs={theme:'paper',letters:true,clock:true,shade:true,animateCat:true,...read('catkin-options',{})}
+const prefs={theme:'paper',letters:true,clock:true,shade:true,animateCat:true,haptics:true,...read('catkin-options',{})}
+const supportsHaptics=typeof navigator!=='undefined' &&
+ (navigator.userAgentData?.platform==='Android'||/\bAndroid\b/i.test(navigator.userAgent||'')) &&
+ typeof navigator.vibrate==='function'
+let lastDragTick=-Infinity
+function vibrateForMove(kind){
+ if(!supportsHaptics||!prefs.haptics)return
+ if(kind==='drag'){
+ // Keep rapid swipes from turning into a continuous buzz.
+ const now=performance.now()
+ if(now-lastDragTick<45)return
+ lastDragTick=now
+ }
+ try{navigator.vibrate(kind==='solved'?[30,45,50]:10)}catch{/* Device policies may block vibration. */}
+}
 let state=read(key,{moves:[],ms:0,hints:0,done:false}),last=performance.now()
 function assignShades(map,width){
  const neighbours=new Map([...new Set(map)].map(id=>[id,new Set()]))
@@ -390,6 +404,7 @@ function beginStroke(e,i){
  if(!e.isPrimary||e.button!==0||state.done||stroke)return
  ignoreClick=false
  const first=cells[0].getBoundingClientRect(),last=cells.at(-1).getBoundingClientRect()
+ lastDragTick=-Infinity
  stroke={id:e.pointerId,start:i,erase:values()[i]!==0,x:e.clientX,y:e.clientY,left:first.left,top:first.top,
  width:(last.right-first.left)/size,height:(last.bottom-first.top)/size,
  base:state.moves.at(-1),draft:values().slice(),drag:false,changed:false}
@@ -404,6 +419,7 @@ function extendStroke(e){
  if(s.erase?s.draft[i]!==0:s.draft[i]===0){
  s.draft[i]=s.erase?0:2;s.changed=true
  drawCell(i,s.draft)
+ vibrateForMove('drag')
  }
  }
  // Sample between events so a quick swipe still reaches intermediate squares.
@@ -426,7 +442,7 @@ function finishStroke(e,cancel=false){
  ignoreClick=s.drag||cancel
  if(!s.changed)return
  if(cancel||state.done||state.moves.at(-1)!==s.base){render();return}
- commitMove(s.draft,s.start,false)
+ commitMove(s.draft,s.start,false,true)
 }
 board.onpointermove=extendStroke
 board.onpointerup=e=>finishStroke(e)
@@ -486,10 +502,12 @@ function play(i,m,fromHint=false){
  v[i]=m===undefined ? [2,0,1][v[i]] : (v[i]===m?0:m)
  commitMove(v,i,fromHint)
 }
-function commitMove(v,i,fromHint){
+function commitMove(v,i,fromHint,dragged=false){
  clock();state.started=true
  state.moves.push(v)
  state.done=v.every((value,index)=>(value===1)===solution.includes(index))
+ if(state.done)vibrateForMove('solved')
+ else if(!dragged&&!fromHint)vibrateForMove('tap')
  $('#reason').hidden=true
  hinted=fromHint?i:-1
  if(fromHint)state.hints++
@@ -513,8 +531,9 @@ dialog.onclose=()=>last=performance.now()
 $('#rules').onclick=()=>popup('How to play','<ol><li>Place exactly one cat in each row, column and bold outlined region. Matching letters belong to the same region.</li><li>Cats must never touch, even diagonally.</li><li>Tap any square once for a <b>cross</b>, twice for a <b>cat</b> and a third time to <b>clear</b> it. You can place cats anywhere while you work out the solution.</li><li>Drag from an empty square to add crosses to empty squares. Drag from a cross or cat to clear both crosses and cats along your path. Undo reverses the whole drag.</li></ol><p>Use the arrow keys to move, C for a cat and X for a cross. Right-click also marks a square.</p><p>The timer starts on your first move. Compare fewer hints first, then faster times. A new puzzle arrives at midnight UTC. Choose Levels for 500 extra puzzles. Each saves separately in this browser. Earn one star for solving a level with hints or two without. Replay to improve your rating. Tap the star total to see your progress. Starter puzzles always have a row, column or region with just one possible square. Later levels require looking ahead to see which choices would block another cat. Hints explain the move and ignore your pencil marks.</p>')
 $('#prefs').onclick=()=>{
  popup('Display settings','<label>Theme<select id="theme"><option value="paper">Paper</option><option value="grey">Greyscale</option><option value="dark">Dark</option></select></label>'+['Region letters','Region shading','Show timer','Animate sleeping cat'].map((t,i)=>'<label>'+t+'<input type="checkbox" id="'+['letters','shade','clock','animateCat'][i]+'"></label>').join(''))
+ if(supportsHaptics)$('#content').insertAdjacentHTML('beforeend','<label>Haptic feedback<input type="checkbox" id="haptics"></label>')
  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){$('#animateCat').disabled=true;$('#animateCat').parentElement.firstChild.textContent='Animation off (reduced motion)'}
- for(const k in prefs){const el=$('#'+k);if(!el||el.disabled)continue;const prop=k==='theme'?'value':'checked';el[prop]=prefs[k];el.onchange=()=>{prefs[k]=el[prop];write('catkin-options',prefs);render()}}
+ for(const k in prefs){const el=$('#'+k);if(!el||el.disabled)continue;const prop=k==='theme'?'value':'checked';el[prop]=prefs[k];el.onchange=()=>{prefs[k]=el[prop];write('catkin-options',prefs);if(k==='haptics')vibrateForMove('tap');render()}}
 }
 function reasoning(size,regions){
  const ids=Array.from({length:size*size},(_,i)=>i),r=i=>Math.floor(i/size),c=i=>i%size

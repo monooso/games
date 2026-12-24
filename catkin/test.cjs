@@ -286,3 +286,39 @@ for(const b of bank){const [map,sol]=b.split(':');check([...map],sol.length)}
 for(let i=0;i<365;i++)check(generate(Date.parse('2026-12-24')/86400000+i).regions,7)
 console.log(bank.length,'levels + 365 daily,',edges,'borders passed')
 }
+
+// A fake vibration motor records requests without relying on physical hardware.
+{
+ const storage={},pulses=[]
+ function runOn(nav,checks){
+  const context={navigator:nav,storage,performance:{now:()=>100},location:{hash:'#level-1'},require,pulses}
+  vm.runInNewContext(mock+'\n'+src+'\n'+checks,context)
+ }
+ const android={userAgent:'Android',vibrate:value=>pulses.push(value)}
+ for(const phone of [{userAgent:'Android'},{...android,userAgent:'iPhone'},{...android,userAgent:'Linux'}]){
+  runOn(phone,'assert(!supportsHaptics);play(0);assert.equal(pulses.length,0)')
+ }
+ runOn(android,`
+  assert(supportsHaptics)
+  play(0);play(0);play(0)
+  assert.deepEqual(Array.from(pulses),[10,10,10])
+  cells.forEach((b,i)=>{
+   b.setPointerCapture=()=>{}
+   b.getBoundingClientRect=()=>({left:col(i)*40,top:row(i)*40,right:col(i)*40+40,bottom:row(i)*40+40})
+  })
+  const pointer=x=>({pointerId:1,button:0,isPrimary:true,clientX:x,clientY:15})
+  beginStroke(pointer(10),0)
+  finishStroke(pointer(155))
+  assert.equal(pulses.length,4)
+  for(const i of solution)play(i,1)
+  assert.deepEqual(Array.from(pulses.at(-1)),[30,45,50])
+  $('#prefs').onclick()
+  $('#haptics').checked=false
+  $('#haptics').onchange()
+ `)
+ pulses.length=0
+ runOn(android,"assert(!prefs.haptics);vibrateForMove('solved');assert.equal(pulses.length,0)")
+ runOn({userAgentData:{platform:'Android'},vibrate(){throw Error('disabled')}},
+  "assert(supportsHaptics);prefs.haptics=true;vibrateForMove('tap')")
+ console.log('Android haptics, drag throttle, completion, opt-out and unsupported devices passed')
+}

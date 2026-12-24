@@ -9,6 +9,7 @@ Place one cat in each row, column and outlined region. Cats cannot touch, even d
 - Tap a square to cycle through cross, cat and empty.
 - Drag from an empty square to add crosses. Drag from a cross or cat to erase along the path. Undo reverses a whole stroke.
 - Use the arrow keys to move, X to mark and C to place a cat.
+- On supported Android browsers, moves give a short vibration and completion gives a double pulse. Switch off **Haptic feedback** in Display settings to play without vibrations. Device settings may silence them.
 - Apply a hint to see a move and its explanation.
 
 The daily puzzle changes at midnight UTC. Share your time and hint count without revealing the solution. The 500 numbered levels award one star for finishing with hints and two without. Replays keep your best rating. Daily results are separate.
