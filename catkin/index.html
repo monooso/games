@@ -30,6 +30,16 @@ time{font-size:15px;color:var(--muted);display:block;margin-top:6px;font-weight:
 #nap{stroke-width:2.8;position:absolute;right:1%;bottom:-6px;width:39%;height:auto;z-index:2;color:#191b20;pointer-events:none}
 #board{aspect-ratio:1;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);border:3px solid var(--ink);border-radius:15px;overflow:hidden;box-shadow:0 4px 0 #213b351a;position:relative;container-type:inline-size;background:var(--tile)}
 .cell{touch-action:pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-height:0;position:relative;border-radius:0;padding:0;display:grid;place-items:center;color:var(--muted);font-size:4.1cqw;font-weight:500}
+body[data-theme=pastel]{--grid:#697572}
+.cell[data-shade="A"]{--tile:#c3dfef;--dot:#376c94;color:var(--ink)}
+.cell[data-shade="B"]{--tile:#ffe8b5;--dot:#986219;color:var(--ink)}
+.cell[data-shade="C"]{--tile:#e2d5f4;--dot:#775797;color:var(--ink)}
+.cell[data-shade="D"]{--tile:#bde4d8;--dot:#277565;color:var(--ink)}
+.cell[data-shade="E"]{--tile:#f6c7bd;--dot:#a54f43;color:var(--ink)}
+.cell[data-shade="F"]{--tile:#e0ebbd;--dot:#597530;color:var(--ink)}
+.cell[data-shade="G"]{--tile:#f7dae6;--dot:#a14f78;color:var(--ink)}
+.cell[data-shade="H"]{--tile:#c5d0ef;--dot:#505f9c;color:var(--ink)}
+.cell[data-shade="I"]{--tile:#fff7e9;--dot:#946c4b;color:var(--ink)}
 #board .cell{background:var(--tile)}
 #board .cell[data-shade="1"]{background:var(--tone1)}
 #board .cell[data-shade="2"]{background:var(--tone2);color:var(--ink)}
@@ -38,6 +48,7 @@ body[data-theme=dark] #board .cell[data-shade="3"]:not(.hinted){color:white}
 .cell:focus-visible{outline-offset:-6px}
 .cell:hover:enabled{box-shadow:inset 0 0 0 3px var(--muted)}
 .cell svg{width:64%;height:64%;top:18%;left:18%;position:absolute;color:var(--ink)}
+.cell .dot{position:absolute;width:18%;aspect-ratio:1;border-radius:50%;background:var(--dot,var(--ink));top:41%;left:41%}
 .cell svg.cross{width:35%;height:35%;top:32.5%;left:32.5%;stroke-width:2;opacity:.85}
 small{position:absolute;top:4%;left:8%;font:600 2.6cqw system-ui}
 #board .cell.hinted{background:var(--ink);color:var(--bg);box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 4px var(--bg);outline-color:var(--bg);z-index:1}
@@ -214,7 +225,7 @@ const {regions,solution}=level?loadLevel():generate(Date.parse(day)/86400000)
 const $=s=>document.querySelector(s),dialog=$('dialog'),statusLine=$('#status')
 function read(k,defaultValue){try{return JSON.parse(localStorage.getItem(k))||defaultValue}catch{return defaultValue}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
-const prefs={theme:'paper',letters:true,clock:true,shade:true,animateCat:true,haptics:true,...read('catkin-options',{})}
+const prefs={theme:'pastel',crosses:false,letters:true,clock:true,shade:true,animateCat:true,haptics:true,...read('catkin-options',{})}
 const supportsHaptics=typeof navigator!=='undefined' &&
  (navigator.userAgentData?.platform==='Android'||/\bAndroid\b/i.test(navigator.userAgent||'')) &&
  typeof navigator.vibrate==='function'
@@ -469,8 +480,12 @@ document.addEventListener('visibilitychange',tick);window.addEventListener('page
 let hinted=-1
 function drawCell(i,v){
  const b=cells[i],type=['empty','cat','marked'][v[i]]
- b.setAttribute('data-shade',prefs.shade?shades[i]:0)
- b.innerHTML=(prefs.letters?'<small>'+letter(i)+'</small>':'')+(v[i]?'<svg class="'+type.replace('marked','cross')+'"><use href="#'+(v[i]===1?'cat':'cross')+'"/></svg>':'')
+ const shade=prefs.theme==='pastel'?letter(i):shades[i]
+ b.setAttribute('data-shade',prefs.shade?shade:0)
+ const label=prefs.letters?'<small>'+letter(i)+'</small>':''
+ const icon=v[i]===1?'cat':'cross'
+ const mark=v[i]===2&&!prefs.crosses?'<span class="dot"></span>':'<svg class="'+icon+'"><use href="#'+icon+'"/></svg>'
+ b.innerHTML=label+(v[i]?mark:'')
  b.classList.toggle('hinted',i===hinted)
  if(i===hinted)b.innerHTML+='<svg aria-hidden="true" class="bulb"><use href="#hint"/></svg>'
  b.setAttribute('aria-label',(i===hinted?(v[i]?'Hint, cat placed. ':'Hint, cat removed. '):'')+'Row '+(row(i)+1)+', column '+(col(i)+1)+', region '+letter(i)+', '+type)
@@ -508,7 +523,7 @@ function conflict(i,j){
 function play(i,m,fromHint=false){
  if(state.done)return
  let v=values().slice()
- // Stored values are empty (0), cat (1) and cross (2).
+ // Stored values are empty (0), cat (1) and mark (2).
  v[i]=m===undefined ? [2,0,1][v[i]] : (v[i]===m?0:m)
  commitMove(v,i,fromHint)
 }
@@ -545,9 +560,9 @@ $('#back').onclick=()=>{if(state.moves.pop()){hinted=-1;$('#reason').hidden=true
 function popup(title,html){tick();$('h2').textContent=title;$('#content').innerHTML=html;dialog.showModal()}
 $('#closeDialog').onclick=()=>dialog.close()
 dialog.onclose=()=>last=performance.now()
-$('#rules').onclick=()=>popup('How to play','<ol><li>Place exactly one cat in each row, column and bold outlined region. Matching letters belong to the same region.</li><li>Cats must never touch, even diagonally.</li><li>Tap any square once for a <b>cross</b>, twice for a <b>cat</b> and a third time to <b>clear</b> it. You can place cats anywhere while you work out the solution.</li><li>Drag from an empty square to add crosses to empty squares. Drag from a cross or cat to clear both crosses and cats along your path. Undo reverses the whole drag.</li></ol><p>Use the arrow keys to move, C for a cat and X for a cross. Right-click also marks a square.</p><p>The timer starts on your first move. Compare fewer hints first, then faster times. A new puzzle arrives at midnight UTC. Choose Levels for 500 extra puzzles. Each saves separately in this browser. Earn one star for solving a level with hints or two without. Replay to improve your rating. Tap the star total to see your progress. Starter puzzles always have a row, column or region with just one possible square. Later levels require looking ahead to see which choices would block another cat. Hints explain the move and ignore your pencil marks.</p>')
+$('#rules').onclick=()=>popup('How to play','<ol><li>Place exactly one cat in each row, column and bold outlined region. Matching letters belong to the same region.</li><li>Cats must never touch, even diagonally.</li><li>Tap any square once to <b>mark</b> it with a '+(prefs.crosses?'cross':'dot')+', twice for a <b>cat</b> and a third time to <b>clear</b> it. You can place cats anywhere while you work out the solution.</li><li>Drag from an empty square to mark empty squares. Drag from a mark or cat to clear both marks and cats along your path. Undo reverses the whole drag.</li></ol><p>Use the arrow keys to move, C for a cat and X to mark a square. Right-click also marks a square.</p><p>The timer starts on your first move. Compare fewer hints first, then faster times. A new puzzle arrives at midnight UTC. Choose Levels for 500 extra puzzles. Each saves separately in this browser. Earn one star for solving a level with hints or two without. Replay to improve your rating. Tap the star total to see your progress. Starter puzzles always have a row, column or region with just one possible square. Later levels require looking ahead to see which choices would block another cat. Hints explain the move and ignore your pencil marks.</p>')
 $('#prefs').onclick=()=>{
- popup('Display settings','<label>Theme<select id="theme"><option value="paper">Paper</option><option value="grey">Greyscale</option><option value="dark">Dark</option></select></label>'+['Region letters','Region shading','Show timer','Animate sleeping cat'].map((t,i)=>'<label>'+t+'<input type="checkbox" id="'+['letters','shade','clock','animateCat'][i]+'"></label>').join(''))
+ popup('Display settings','<label>Theme<select id="theme"><option value="pastel">Pastel</option><option value="paper">Paper</option><option value="grey">Greyscale</option><option value="dark">Dark</option></select></label>'+['Region letters','Region shading','Use crosses instead of dots','Show timer','Animate sleeping cat'].map((t,i)=>'<label>'+t+'<input type="checkbox" id="'+['letters','shade','crosses','clock','animateCat'][i]+'"></label>').join(''))
  if(supportsHaptics)$('#content').insertAdjacentHTML('beforeend','<label>Haptic feedback<input type="checkbox" id="haptics"></label>')
  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){$('#animateCat').disabled=true;$('#animateCat').parentElement.firstChild.textContent='Animation off (reduced motion)'}
  for(const k in prefs){const el=$('#'+k);if(!el||el.disabled)continue;const prop=k==='theme'?'value':'checked';el[prop]=prefs[k];el.onchange=()=>{prefs[k]=el[prop];write('catkin-options',prefs);if(k==='haptics')vibrateForMove('tap');render()}}
@@ -645,7 +660,7 @@ function explanation(){
 function showReason(h){
  const box=$('#reason')
  box.hidden=false
- box.innerHTML='<strong>'+h.title+'</strong><div>'+h.why+'</div>'+(h.detail?'<details '+(h.expand?'open':'')+'><summary>'+(h.expand?'Eliminating the alternatives':'Which squares are blocked?')+'</summary>'+h.detail+'</details>':'')+'<div class="notation">R = row · C = column · Crosses are notes</div>'
+ box.innerHTML='<strong>'+h.title+'</strong><div>'+h.why+'</div>'+(h.detail?'<details '+(h.expand?'open':'')+'><summary>'+(h.expand?'Eliminating the alternatives':'Which squares are blocked?')+'</summary>'+h.detail+'</details>':'')+'<div class="notation">R = row · C = column · Marks are notes</div>'
 }
 $('#clue').onclick=()=>{
  popup('Use a hint?','<p>Place one correct cat or remove a misplaced one. The explanation appears below the board. A light bulb marks the square until your next move. This counts as one hint.</p><button class="primary" id="reveal">Apply hint</button>')
