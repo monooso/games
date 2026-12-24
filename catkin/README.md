@@ -14,7 +14,7 @@ Place one cat in each row, column and outlined region. Cats cannot touch, even d
 
 The daily puzzle changes at midnight UTC. Share your time and hint count without revealing the solution. The 500 numbered levels award one star for finishing with hints and two without. Replays keep your best rating. Daily results are separate.
 
-Display settings offer Pastel, Paper, Greyscale and Dark themes. Pastel gives each region its own colour and matching dot. You can turn off shading or letters, or switch dots to crosses without losing your moves.
+Pastel is the default theme and gives each region its own colour and matching dot. Display settings also offer Paper, Greyscale and Dark. You can turn off shading or letters in any theme.
 
 ## Installation and offline play
 
