@@ -49,7 +49,6 @@ body[data-theme=dark] #board .cell[data-shade="3"]:not(.hinted){color:white}
 .cell:hover:enabled{box-shadow:inset 0 0 0 3px var(--muted)}
 .cell svg{width:64%;height:64%;top:18%;left:18%;position:absolute;color:var(--ink)}
 .cell .dot{position:absolute;width:18%;aspect-ratio:1;border-radius:50%;background:var(--dot,var(--ink));top:41%;left:41%}
-.cell svg.cross{width:35%;height:35%;top:32.5%;left:32.5%;stroke-width:2;opacity:.85}
 small{position:absolute;top:4%;left:8%;font:600 2.6cqw system-ui}
 #board .cell.hinted{background:var(--ink);color:var(--bg);box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 4px var(--bg);outline-color:var(--bg);z-index:1}
 .cell.hinted small{top:9%;left:11%}
@@ -225,7 +224,10 @@ const {regions,solution}=level?loadLevel():generate(Date.parse(day)/86400000)
 const $=s=>document.querySelector(s),dialog=$('dialog'),statusLine=$('#status')
 function read(k,defaultValue){try{return JSON.parse(localStorage.getItem(k))||defaultValue}catch{return defaultValue}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
-const prefs={theme:'pastel',crosses:false,letters:true,clock:true,shade:true,animateCat:true,haptics:true,...read('catkin-options',{})}
+const prefs={theme:'pastel',letters:true,clock:true,shade:true,animateCat:true,haptics:true}
+const savedPrefs=read('catkin-options',{})
+for(const k in prefs)prefs[k]=savedPrefs?.[k]??prefs[k]
+if(!['pastel','paper','grey','dark'].includes(prefs.theme))prefs.theme='pastel'
 const supportsHaptics=typeof navigator!=='undefined' &&
  (navigator.userAgentData?.platform==='Android'||/\bAndroid\b/i.test(navigator.userAgent||'')) &&
  typeof navigator.vibrate==='function'
@@ -483,9 +485,8 @@ function drawCell(i,v){
  const shade=prefs.theme==='pastel'?letter(i):shades[i]
  b.setAttribute('data-shade',prefs.shade?shade:0)
  const label=prefs.letters?'<small>'+letter(i)+'</small>':''
- const icon=v[i]===1?'cat':'cross'
- const mark=v[i]===2&&!prefs.crosses?'<span class="dot"></span>':'<svg class="'+icon+'"><use href="#'+icon+'"/></svg>'
- b.innerHTML=label+(v[i]?mark:'')
+ const mark=v[i]===1?'<svg class="cat"><use href="#cat"/></svg>':v[i]===2?'<span class="dot"></span>':''
+ b.innerHTML=label+mark
  b.classList.toggle('hinted',i===hinted)
  if(i===hinted)b.innerHTML+='<svg aria-hidden="true" class="bulb"><use href="#hint"/></svg>'
  b.setAttribute('aria-label',(i===hinted?(v[i]?'Hint, cat placed. ':'Hint, cat removed. '):'')+'Row '+(row(i)+1)+', column '+(col(i)+1)+', region '+letter(i)+', '+type)
@@ -560,9 +561,9 @@ $('#back').onclick=()=>{if(state.moves.pop()){hinted=-1;$('#reason').hidden=true
 function popup(title,html){tick();$('h2').textContent=title;$('#content').innerHTML=html;dialog.showModal()}
 $('#closeDialog').onclick=()=>dialog.close()
 dialog.onclose=()=>last=performance.now()
-$('#rules').onclick=()=>popup('How to play','<ol><li>Place exactly one cat in each row, column and bold outlined region. Matching letters belong to the same region.</li><li>Cats must never touch, even diagonally.</li><li>Tap any square once to <b>mark</b> it with a '+(prefs.crosses?'cross':'dot')+', twice for a <b>cat</b> and a third time to <b>clear</b> it. You can place cats anywhere while you work out the solution.</li><li>Drag from an empty square to mark empty squares. Drag from a mark or cat to clear both marks and cats along your path. Undo reverses the whole drag.</li></ol><p>Use the arrow keys to move, C for a cat and X to mark a square. Right-click also marks a square.</p><p>The timer starts on your first move. Compare fewer hints first, then faster times. A new puzzle arrives at midnight UTC. Choose Levels for 500 extra puzzles. Each saves separately in this browser. Earn one star for solving a level with hints or two without. Replay to improve your rating. Tap the star total to see your progress. Starter puzzles always have a row, column or region with just one possible square. Later levels require looking ahead to see which choices would block another cat. Hints explain the move and ignore your pencil marks.</p>')
+$('#rules').onclick=()=>popup('How to play','<ol><li>Place exactly one cat in each row, column and bold outlined region. Matching letters belong to the same region.</li><li>Cats must never touch, even diagonally.</li><li>Tap any square once for a <b>dot</b>, twice for a <b>cat</b> and a third time to <b>clear</b> it. You can place cats anywhere while you work out the solution.</li><li>Drag from an empty square to mark empty squares. Drag from a mark or cat to clear both marks and cats along your path. Undo reverses the whole drag.</li></ol><p>Use the arrow keys to move, C for a cat and X to mark a square. Right-click also marks a square.</p><p>The timer starts on your first move. Compare fewer hints first, then faster times. A new puzzle arrives at midnight UTC. Choose Levels for 500 extra puzzles. Each saves separately in this browser. Earn one star for solving a level with hints or two without. Replay to improve your rating. Tap the star total to see your progress. Starter puzzles always have a row, column or region with just one possible square. Later levels require looking ahead to see which choices would block another cat. Hints explain the move and ignore your pencil marks.</p>')
 $('#prefs').onclick=()=>{
- popup('Display settings','<label>Theme<select id="theme"><option value="pastel">Pastel</option><option value="paper">Paper</option><option value="grey">Greyscale</option><option value="dark">Dark</option></select></label>'+['Region letters','Region shading','Use crosses instead of dots','Show timer','Animate sleeping cat'].map((t,i)=>'<label>'+t+'<input type="checkbox" id="'+['letters','shade','crosses','clock','animateCat'][i]+'"></label>').join(''))
+ popup('Display settings','<label>Theme<select id="theme"><option value="pastel">Pastel (default)</option><option value="paper">Paper</option><option value="grey">Greyscale</option><option value="dark">Dark</option></select></label>'+['Region letters','Region shading','Show timer','Animate sleeping cat'].map((t,i)=>'<label>'+t+'<input type="checkbox" id="'+['letters','shade','clock','animateCat'][i]+'"></label>').join(''))
  if(supportsHaptics)$('#content').insertAdjacentHTML('beforeend','<label>Haptic feedback<input type="checkbox" id="haptics"></label>')
  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){$('#animateCat').disabled=true;$('#animateCat').parentElement.firstChild.textContent='Animation off (reduced motion)'}
  for(const k in prefs){const el=$('#'+k);if(!el||el.disabled)continue;const prop=k==='theme'?'value':'checked';el[prop]=prefs[k];el.onchange=()=>{prefs[k]=el[prop];write('catkin-options',prefs);if(k==='haptics')vibrateForMove('tap');render()}}
