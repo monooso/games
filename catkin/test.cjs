@@ -104,6 +104,7 @@ for(const n of [0,1,71,100,200,300,400,500]){
  const ctx={navigator:{},require,storage:{},performance,location:{hash:n?'#level-'+n:''},Option:class{}}
  vm.runInNewContext(mock+'\n'+src+`
  const tap=i=>cells[i].onclick()
+ assert($('#clear').disabled)
  const bad=indices.find(i=>!solution.includes(i))
  tap(bad);tap(bad)
  for(const i of indices.filter(i=>i!==bad)){
@@ -118,6 +119,20 @@ for(const n of [0,1,71,100,200,300,400,500]){
  $('#clue').onclick();$('#reveal').onclick()
  assert.equal(values()[bad],0);assert.equal(values()[good],1)
  assert($('#reason').innerHTML.includes('same row'))
+ const mark=indices.find(i=>i!==good&&i!==bad)
+ tap(mark)
+ const beforeClear=values().slice(),hintCount=state.hints,elapsed=state.ms
+ assert(!$('#clear').disabled)
+ $('#clear').onclick()
+ assert(values().every(x=>x===0))
+ assert($('#clear').disabled)
+ assert.equal(state.hints,hintCount)
+ assert(state.ms>=elapsed && state.started)
+ $('#clear').onclick()
+ $('#back').onclick()
+ assert.deepStrictEqual(values(),beforeClear)
+ $('#back').onclick()
+ assert.equal(values()[mark],0)
  $('#back').onclick();assert.equal(values()[bad],1)
  for(const i of solution)if(i!==good){tap(i);tap(i)}
  assert(!state.done)
