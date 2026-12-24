@@ -206,6 +206,71 @@ for(const n of [0,1,71,100,200,300,400,500,501,525]){
 console.log('Drag, fast swipes, single taps, retracing, cancel and Undo passed')
 }
 
+for(const n of [0,1,500,525]){
+ const storage={}
+ const run=code=>vm.runInNewContext(mock+'\n'+src+'\n'+code,{require,storage,performance,navigator:{},location:{hash:n?'#level-'+n:''}})
+ run(`
+ const dot=i=>cells[i].innerHTML.includes('class="dot"')
+ const [a,b]=solution
+ const overlap=row(a)*size+col(b)
+ const manual=row(b)*size+col(a)
+ play(manual,2);play(a,1)
+ assert(!dot(overlap))
+ $('#prefs').onclick()
+ const toggle=$('#autoMark')
+ assert.equal(toggle.checked,false)
+ toggle.checked=true;toggle.onchange();dialog.close()
+ for(const i of indices){
+ const dr=Math.abs(row(i)-row(a)),dc=Math.abs(col(i)-col(a))
+ const blocked=!dr||!dc||regions[i]===regions[a]||(dr===1&&dc===1)
+ assert.equal(dot(i),i!==a&&blocked)
+ }
+ assert.equal(values()[overlap],0)
+ play(b,1);play(a,1)
+ assert(dot(overlap))
+ play(b,1)
+ assert(!dot(overlap)&&dot(manual))
+ $('#back').onclick()
+ assert(dot(overlap))
+ $('#clear').onclick()
+ assert(!indices.some(dot))
+ $('#back').onclick()
+ assert(dot(overlap))
+ play(overlap)
+ assert.equal(values()[overlap],1)
+ play(overlap)
+ assert(dot(overlap))
+ assert.equal(state.hints,0)
+ `)
+ run(`
+ const [a,b]=solution
+ const overlap=row(a)*size+col(b),manual=row(b)*size+col(a)
+ const dot=i=>cells[i].innerHTML.includes('class="dot"')
+ assert(prefs.autoMark&&dot(overlap))
+ $('#prefs').onclick()
+ $('#autoMark').checked=false;$('#autoMark').onchange()
+ assert(!dot(overlap)&&dot(manual))
+ $('#autoMark').checked=true;$('#autoMark').onchange();dialog.close()
+ cells.forEach((cell,i)=>{
+ cell.setPointerCapture=()=>{}
+ cell.getBoundingClientRect=()=>({left:col(i)*40,top:row(i)*40,right:col(i)*40+40,bottom:row(i)*40+40})
+ })
+ const ev=i=>({clientX:col(i)*40+20,clientY:row(i)*40+20,pointerId:3,isPrimary:true,button:0})
+ beginStroke(ev(overlap),overlap)
+ extendStroke(ev(b))
+ assert(!dot(overlap))
+ finishStroke(ev(b))
+ assert.equal(values()[b],0)
+ $('#back').onclick()
+ assert(dot(overlap))
+ for(const i of solution)if(i!==b)play(i,1)
+ assert(state.done)
+ if(level)assert.equal(best(level),2)
+ `)
+}
+console.log('Auto-mark, manual dots, overlapping cats, undo, drag, reload and stars passed')
+
+
 {
 const storage={}
 for(const n of [0,1,101,201,301,401,500,501,525]){
