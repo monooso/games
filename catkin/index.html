@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en-GB"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#275853">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./catkin-192.png">
@@ -8,9 +9,8 @@
 <title>Catkin · Daily cat puzzle</title>
 <style>
 *{box-sizing:border-box}
-body{--bg:#faf7ef;--ink:#253f3c;--grid:#40534e;--line:#a8aea4;--tile:#fffdf6;--tone1:#e2e8dc;--tone2:#c3cec3;--tone3:#a5b4ab;--muted:#52645e;--active:#275853;margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
+body{color-scheme:light;--bg:#faf7ef;--ink:#253f3c;--grid:#40534e;--line:#a8aea4;--tile:#fffdf6;--tone1:#e2e8dc;--tone2:#c3cec3;--tone3:#a5b4ab;--muted:#52645e;--active:#275853;margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
 body[data-theme=grey]{--bg:#ececec;--ink:#242424;--grid:#494949;--line:#aaa;--tile:#fafafa;--tone1:#dedede;--tone2:#c2c2c2;--tone3:#a6a6a6;--muted:#494949;--active:#333}
-body[data-theme=dark]{--bg:#202626;--ink:#eeeae0;--tile:#283432;--tone1:#3a4a47;--tone2:#4c605c;--tone3:#5e7470;--muted:#d4d8cc;--grid:#d2dcd9;--line:#76807d;--active:#c6dfd2;--accent:#e5ac7e}
 button,select,textarea{font:inherit;color:inherit;background:none;border:none;touch-action:manipulation}
 button,select{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;font-weight:600;padding:0 12px;min-height:44px}
 button:hover:enabled{background-color:color-mix(in srgb,var(--ink) 8%,transparent)}
@@ -54,11 +54,23 @@ body[data-theme=pastel]{--grid:#697572}
 .cell[data-shade="G"]{--tile:#f7dae6;--dot:#a14f78;color:var(--ink)}
 .cell[data-shade="H"]{--tile:#c5d0ef;--dot:#505f9c;color:var(--ink)}
 .cell[data-shade="I"]{--tile:#fff7e9;--dot:#946c4b;color:var(--ink)}
+body[data-mode=dark]{color-scheme:dark;--bg:#202626;--ink:#eeeae0;--tile:#283432;--tone1:#3a4a47;--tone2:#4c605c;--tone3:#5e7470;--muted:#d4d8cc;--grid:#d2dcd9;--line:#76807d;--active:#c6dfd2;--accent:#e5ac7e}
+body[data-mode=dark][data-theme=grey]{--bg:#1b1b1b;--ink:#f2f2f2;--tile:#262626;--tone1:#3d3d3d;--tone2:#545454;--tone3:#6c6c6c;--grid:#cacaca;--line:#808080;--muted:#d6d6d6;--active:#dedede}
+body[data-mode=dark][data-theme=pastel]{--bg:#172321;--grid:#a5b6b3}
+body[data-mode=dark] .cell[data-shade="A"]{--tile:#27465d;--dot:#9ed5ff}
+body[data-mode=dark] .cell[data-shade="B"]{--tile:#594525;--dot:#ffcf72}
+body[data-mode=dark] .cell[data-shade="C"]{--tile:#49395e;--dot:#d9b7ff}
+body[data-mode=dark] .cell[data-shade="D"]{--tile:#205247;--dot:#85e3c4}
+body[data-mode=dark] .cell[data-shade="E"]{--tile:#643b34;--dot:#ffa899}
+body[data-mode=dark] .cell[data-shade="F"]{--tile:#404f2d;--dot:#c4dd83}
+body[data-mode=dark] .cell[data-shade="G"]{--tile:#58334c;--dot:#ffaeda}
+body[data-mode=dark] .cell[data-shade="H"]{--tile:#343f66;--dot:#b2c4ff}
+body[data-mode=dark] .cell[data-shade="I"]{--tile:#443d36;--dot:#eed1ad}
 #board .cell{background:var(--tile)}
 #board .cell[data-shade="1"]{background:var(--tone1)}
 #board .cell[data-shade="2"]{background:var(--tone2);color:var(--ink)}
 #board .cell[data-shade="3"]{background:var(--tone3);color:var(--ink)}
-body[data-theme=dark] #board .cell[data-shade="3"]:not(.hinted){color:white}
+body[data-mode=dark] #board .cell[data-shade="3"]:not(.hinted){color:white}
 .cell:focus-visible{outline-offset:-6px}
 .cell:focus:not(:focus-visible){outline:none}
 .cell svg{width:64%;height:64%;top:18%;left:18%;position:absolute;color:var(--ink)}
@@ -117,7 +129,7 @@ textarea{width:100%;resize:none;margin:16px 0;line-height:1.5}
 #reason p{margin:6px 0}
 #reason ul{padding-left:18px}
 #reason .notation{margin-top:6px;font-size:13px;color:var(--muted)}
-body[data-theme=dark] #nap,body[data-theme=dark] svg.cat,body[data-theme=dark] .brand svg{filter:drop-shadow(0 0 1px #fff)}
+body[data-mode=dark] #nap,body[data-mode=dark] svg.cat,body[data-mode=dark] .brand svg{filter:drop-shadow(0 0 1px #fff)}
 @media (prefers-reduced-motion: no-preference){
  body[data-nap="on"] #nap .breath{transform-origin:109px 88px;animation:breathe 4.6s ease-in-out infinite}
  body[data-nap="on"] #nap .sleepy{animation:nuzzle 4.6s ease-in-out infinite}
@@ -268,10 +280,24 @@ const {regions,solution}=level?loadLevel():generate(Date.parse(day)/86400000)
 const $=s=>document.querySelector(s),dialog=$('dialog'),statusLine=$('#status')
 function read(k,defaultValue){try{return JSON.parse(localStorage.getItem(k))||defaultValue}catch{return defaultValue}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
-const prefs={theme:'pastel',letters:true,clock:true,shade:true,animateCat:true,haptics:true}
+const prefs={appearance:'system',theme:'pastel',letters:true,clock:true,shade:true,animateCat:true,haptics:true}
 const savedPrefs=read('catkin-options',{})
 for(const k in prefs)prefs[k]=savedPrefs?.[k]??prefs[k]
-if(!['pastel','paper','grey','dark'].includes(prefs.theme))prefs.theme='pastel'
+// The original Dark option was the dark version of Paper.
+if(prefs.theme==='dark'){prefs.theme='paper';prefs.appearance='dark'}
+if(!['pastel','paper','grey'].includes(prefs.theme))prefs.theme='pastel'
+if(!['system','light','dark'].includes(prefs.appearance))prefs.appearance='system'
+const deviceDark=window.matchMedia?.('(prefers-color-scheme: dark)')
+function applyAppearance(){
+ const dark=prefs.appearance==='system'?deviceDark?.matches:prefs.appearance==='dark'
+ document.body.dataset.theme=prefs.theme
+ document.body.dataset.mode=dark?'dark':'light'
+ const colours=dark?{pastel:'#172321',paper:'#202626',grey:'#1b1b1b'}:{pastel:'#eff6f1',paper:'#faf7ef',grey:'#ececec'}
+ $('meta[name="theme-color"]').content=colours[prefs.theme]
+}
+applyAppearance()
+if(deviceDark?.addEventListener)deviceDark.addEventListener('change',applyAppearance)
+else deviceDark?.addListener?.(applyAppearance)
 const supportsHaptics=typeof navigator!=='undefined' &&
  (navigator.userAgentData?.platform==='Android'||/\bAndroid\b/i.test(navigator.userAgent||'')) &&
  typeof navigator.vibrate==='function'
@@ -538,7 +564,6 @@ function drawCell(i,v){
  }
 function hintSummary(){return state.hints+' hint'+(state.hints===1?'':'s')}
 function render(msg=''){
- document.body.dataset.theme=prefs.theme
  document.body.dataset.nap=prefs.animateCat?'on':'off'
  $('#timer').hidden=!prefs.clock
  const v=values()
@@ -608,13 +633,13 @@ $('#closeDialog').onclick=()=>dialog.close()
 dialog.onclose=()=>last=performance.now()
 $('#rules').onclick=()=>popup('How to play','<ol><li>Place exactly one cat in each row, column and bold outlined region. Matching letters belong to the same region.</li><li>Cats must never touch, even diagonally.</li><li>Tap any square once for a <b>dot</b>, twice for a <b>cat</b> and a third time to <b>clear</b> it. You can place cats anywhere while you work out the solution.</li><li>Drag from an empty square to mark empty squares. Drag from a mark or cat to clear both marks and cats along your path. Undo reverses the whole drag.</li></ol><p>Use the arrow keys to move, C for a cat and X to mark a square. Right-click also marks a square.</p><p>The timer starts on your first move. Compare fewer hints first, then faster times. A new puzzle arrives at midnight UTC. Choose Levels for 500 extra puzzles. Each saves separately in this browser. Earn one star for solving a level with hints or two without. Replay to improve your rating. Tap the star total to see your progress. Starter puzzles always have a row, column or region with just one possible square. Later levels require looking ahead to see which choices would block another cat. Hints explain the move and ignore your pencil marks.</p>')
 $('#prefs').onclick=()=>{
- popup('Display settings','<label>Theme<select id="theme"><option value="pastel">Pastel (default)</option><option value="paper">Paper</option><option value="grey">Greyscale</option><option value="dark">Dark</option></select></label>'+['Region letters','Region shading','Show timer','Animate sleeping cat'].map((t,i)=>'<label>'+t+'<input type="checkbox" id="'+['letters','shade','clock','animateCat'][i]+'"></label>').join(''))
+ popup('Display settings','<label>Appearance<select id="appearance"><option value="system">Use device setting</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Palette<select id="theme"><option value="pastel">Pastel (default)</option><option value="paper">Paper</option><option value="grey">Greyscale</option></select></label>'+['Region letters','Region shading','Show timer','Animate sleeping cat'].map((t,i)=>'<label>'+t+'<input type="checkbox" id="'+['letters','shade','clock','animateCat'][i]+'"></label>').join(''))
  if(supportsHaptics)$('#content').insertAdjacentHTML('beforeend','<label>Haptic feedback<input type="checkbox" id="haptics"></label>')
  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){$('#animateCat').disabled=true;$('#animateCat').parentElement.firstChild.textContent='Animation off (reduced motion)'}
  $('#content').insertAdjacentHTML('beforeend','<button id="appMenu"></button>')
  $('#appMenu').textContent=installed()?'Offline play & backup':'Install & backup'
  $('#appMenu').onclick=openInstall
- for(const k in prefs){const el=$('#'+k);if(!el||el.disabled)continue;const prop=k==='theme'?'value':'checked';el[prop]=prefs[k];el.onchange=()=>{prefs[k]=el[prop];write('catkin-options',prefs);if(k==='haptics')vibrateForMove('tap');render()}}
+ for(const k in prefs){const el=$('#'+k);if(!el||el.disabled)continue;const prop=(k==='theme'||k==='appearance')?'value':'checked';el[prop]=prefs[k];el.onchange=()=>{prefs[k]=el[prop];write('catkin-options',prefs);if(prop==='value')applyAppearance();if(k==='haptics')vibrateForMove('tap');render()}}
 }
 function reasoning(size,regions){
  const ids=Array.from({length:size*size},(_,i)=>i),r=i=>Math.floor(i/size),c=i=>i%size
