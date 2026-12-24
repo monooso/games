@@ -14,7 +14,7 @@ Place one cat in each row, column and outlined region. Cats cannot touch, even d
 
 The daily puzzle changes at midnight UTC. Share your time and hint count without revealing the solution. The 500 numbered levels award one star for finishing with hints and two without. Replays keep your best rating. Daily results are separate.
 
-Pastel is the default theme and gives each region its own colour and matching dot. Display settings also offer Paper, Greyscale and Dark. You can turn off shading or letters in any theme.
+Catkin follows your device’s light or dark setting, even while you play. To override it, open **Display settings → Appearance** and choose **Light** or **Dark**. Choose **Use device setting** to switch automatically again. Your choice is saved in this browser. All three palettes (Pastel, Paper and Greyscale) support both modes. You can turn off shading or letters in any palette.
 
 ## Installation and offline play
 
