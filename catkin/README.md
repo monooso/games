@@ -12,6 +12,8 @@ Place one cat in each row, column and outlined region. Cats cannot touch, even d
 - On supported Android browsers, moves give a short vibration and completion gives a double pulse. Switch off **Haptic feedback** in Display settings to play without vibrations. Device settings may silence them.
 - Apply a hint to see a move and its explanation.
 
+**Display settings → Auto-mark** is off by default. Turn it on to mark every empty square sharing a row, column or region with a cat, plus its diagonal neighbours. Removing a cat or switching Auto-mark off leaves your own dots intact. You can still tap an automatic dot to place a cat. Auto-mark costs no hints or stars.
+
 The daily puzzle changes at midnight UTC. Share your time and hint count without revealing the solution. The 525 numbered levels award one star for finishing with hints and two without. Replays keep your best rating. Daily results are separate.
 
 **Joel mode** adds 25 expert puzzles on 10 × 10 boards. Open Levels → Joel mode or [play Level 501](https://catkin-daily-paws.well-isle-8075.chatgpt.site/#level-501). The usual rules apply. The 50-second challenge is optional and has no effect on stars.
