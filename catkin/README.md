@@ -1,0 +1,28 @@
+# Catkin
+
+[Play Catkin](https://catkin-daily-paws.well-isle-8075.chatgpt.site) or download `index.html` and open it in a browser. All the HTML, CSS, JavaScript, illustrations and puzzles are in that file. There are no external dependencies or build steps.
+
+## How to play
+
+Place one cat in each row, column and outlined region. Cats cannot touch, even diagonally. Each region has a letter so you can solve the board without relying on colour.
+
+- Tap a square to cycle through cross, cat and empty.
+- Drag from an empty square to add crosses. Drag from a cross or cat to erase along the path. Undo reverses a whole stroke.
+- Use the arrow keys to move, X to mark and C to place a cat.
+- Apply a hint to see a move and its explanation.
+
+The daily puzzle changes at midnight UTC. Share your time and hint count without revealing the solution. The 500 numbered levels award one star for finishing with hints and two without. Replays keep your best rating. Daily results are separate.
+
+## Development
+
+Edit `catkin/index.html` here first. Commit changes here and use the committed file for publication. The hosted game is deployed separately. Browser storage is local to the site or file, so moving to another address can make progress appear empty.
+
+The position of a puzzle in `bank` determines its permanent, one-based save ID. The `order` array maps displayed levels to these IDs. Preserve existing IDs when changing the difficulty order. Each bank entry stores row-major region IDs, a colon and the solution column for each row, all zero-based.
+
+Run the checks from the repository root with Node.js (tested with Node 24).
+
+```sh
+node catkin/test.cjs
+```
+
+The checks load the shipped script, independently verify all 500 solutions, follow every numbered hint path and check region shading across the level bank and 365 daily boards. They also simulate controls, saved progress, replays and star scoring. Check touch input, animations, sharing and visual contrast in a browser before releasing UI changes.
