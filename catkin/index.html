@@ -76,6 +76,8 @@ body[data-mode=dark] #board .cell[data-shade="3"]:not(.hinted){color:white}
 .cell:focus-visible{outline-offset:-6px}
 .cell:focus:not(:focus-visible){outline:none}
 .cell svg{width:64%;height:64%;top:18%;left:18%;position:absolute;color:var(--ink)}
+.cell.marked{box-shadow:inset 0 0 0 100px rgb(0 0 0 / 7%)}
+body[data-mode=dark] .cell.marked{box-shadow:inset 0 0 0 100px rgb(255 255 255 / 7%)}
 .cell .dot{position:absolute;width:18%;aspect-ratio:1;border-radius:50%;background:var(--dot,var(--ink));top:41%;left:41%;opacity:.75}
 /* Light pastel dots start with less contrast against their tiles. */
 body[data-mode=light][data-theme=pastel] .cell .dot{opacity:.88}
@@ -581,8 +583,10 @@ function drawCell(i,v){
  const shade=prefs.theme==='pastel'?letter(i):shades[i]
  b.setAttribute('data-shade',prefs.shade?shade:0)
  const label=prefs.letters?'<small>'+letter(i)+'</small>':''
- const mark=v[i]===1?'<svg class="cat"><use href="#cat"/></svg>':(v[i]===2||automatic)?'<span class="dot"></span>':''
+ const marked=v[i]===2||automatic
+ const mark=v[i]===1?'<svg class="cat"><use href="#cat"/></svg>':marked?'<span class="dot"></span>':''
  b.innerHTML=label+mark
+ b.classList.toggle('marked',marked)
  b.classList.toggle('hinted',i===hinted)
  if(i===hinted)b.innerHTML+='<svg aria-hidden="true" class="bulb"><use href="#hint"/></svg>'
  b.setAttribute('aria-label',(i===hinted?(v[i]?'Hint, cat placed. ':'Hint, cat removed. '):'')+'Row '+(row(i)+1)+', column '+(col(i)+1)+', region '+letter(i)+', '+type)
