@@ -1,0 +1,288 @@
+// Run with Node.js. Read the actual shipped game so the tests cannot drift
+// towards a stale copy of its puzzle bank or logic.
+const fs = require('node:fs')
+const vm = require('node:vm')
+const assert = require('node:assert/strict')
+const path = require('node:path')
+const html = fs.readFileSync(path.join(__dirname,'index.html'),'utf8')
+const src = html.split('<script>')[1].split('</script>')[0]
+const bank = JSON.parse(src.match(/^const bank=(.*)$/m)[1])
+
+// Check uniqueness independently by searching legal column choices row by row.
+assert.equal(new Set(bank).size,500)
+for(let [index,data] of bank.entries()){
+ const [a,p]=data.split(':'),n=p.length
+ assert.equal(n,5+Math.floor(index/100));assert.equal(a.length,n*n)
+ let count=0
+ function solve(path){
+ if(path.length===n){count++;assert.equal(path.join(''),p);return}
+ for(let c=0;c<n;c++)if(Math.abs(c-(path.at(-1)??-3))>1&&!path.includes(c)&&!path.some((v,r)=>a[r*n+v]===a[path.length*n+c]))solve([...path,c])
+ }
+ solve([]);assert.equal(count,1)
+}
+console.log('500 distinct, unique solutions')
+
+// Only emulate the DOM operations needed by the game logic.
+// These checks do not exercise rendering or real browser event dispatch.
+const mock = `
+const assert=require('node:assert/strict')
+const elements={}
+function element(){
+ return {
+  style:{},classList:{toggle(){}}, replaceChildren(){},add(){},append(){},
+  focus(){},insertAdjacentHTML(){},setAttribute(){},
+  showModal(){this.open=true},close(){this.open=false}
+ }
+}
+const document={
+ querySelector:s=>elements[s]??=element(),
+ createElement:element,body:{dataset:{}},addEventListener(){}
+}
+const window={addEventListener(){}},setInterval=()=>{},localStorage={
+ getItem(k){return storage[k]},setItem(k,v){storage[k]=v}
+}
+`
+
+{
+const storage={}
+for(const n of [0,1,100,101,200,201,300,301,400,401,500]){
+ const ctx={navigator:{},require,storage,performance,location:{hash:n?'#level-'+n:''},Option:class{}}
+ const run=code=>vm.runInNewContext(mock+'\n'+src+'\n'+code,ctx)
+ run(`assert.equal(level,${n});assert.equal(cells.length,size**2)
+ $('#levels').onclick();$('#nextPage').onclick();dialog.close()
+ play(0,2);$('#back').onclick();assert.equal(values()[0],0)
+ for(const i of solution)play(i,1)
+ assert(state.done);assert($('textarea').value.includes(level?'Level '+level:day))
+ $('#nextResult').onclick();assert(location.hash.startsWith('#level-'))`)
+ vm.runInNewContext(mock+'\n'+src+'\nassert(state.done);assert.equal(level,'+n+')',{...ctx,location:{hash:n?'#level-'+n:''}})
+}
+console.log('daily and level boundaries, picker, undo, completion, sharing text, progression and reload passed')
+}
+
+{
+const storage={}
+const ctx={navigator:{},require,storage,performance,location:{hash:''},Option:class{}}
+vm.runInNewContext(mock+'\n'+src+`
+$('#levels').onclick()
+const btn=$('#continue')
+for(let i=0;i<20;i++){
+ $('#pages').value=String(i);$('#pages').onchange()
+ assert.equal(btn.textContent,'Play level '+(25*i+1))
+ btn.onclick();assert.equal(location.hash,'#level-'+(25*i+1))
+}
+completed.push(101,103);visited.push(102)
+$('#pages').value='4';$('#pages').onchange()
+assert.equal(btn.textContent,'Play level 104')
+btn.onclick();assert.equal(location.hash,'#level-104')
+$('#nextPage').onclick();assert.equal(btn.textContent,'Play level 126')
+$('#prevPage').onclick();assert.equal(btn.textContent,'Play level 104')
+for(let i=104;i<=125;i++)completed.push(i)
+$('#pages').onchange();assert.equal(btn.textContent,'Resume level 102')
+completed.push(102);$('#pages').onchange();assert(btn.disabled);assert.equal(btn.textContent,'Batch complete')
+$('#nextPage').onclick();assert(!btn.disabled)
+`,ctx)
+console.log('Picker tests passed')
+}
+
+{
+const storage={}
+storage['catkin-options']=JSON.stringify({theme:'grey',letters:false,clock:true,shade:true})
+for(let i=0;i<2;i++)vm.runInNewContext(mock+'\n'+src+`
+$('#prefs').onclick()
+assert.equal(document.body.dataset.theme,'grey')
+assert.equal(document.body.dataset.nap,expected)
+$('#animateCat').checked=false
+$('#animateCat').onchange()
+assert.equal(document.body.dataset.nap,'off')
+`,{require,storage,performance,location:{hash:''},expected:i?'off':'on'})
+console.log('Motion preference and persistence passed')
+}
+
+{
+const storage={}
+for(const n of [0,1,71,100,200,300,400,500]){
+ const ctx={navigator:{},require,storage:{},performance,location:{hash:n?'#level-'+n:''},Option:class{}}
+ vm.runInNewContext(mock+'\n'+src+`
+ const tap=i=>cells[i].onclick()
+ const bad=indices.find(i=>!solution.includes(i))
+ tap(bad);tap(bad)
+ for(const i of indices.filter(i=>i!==bad)){
+ for(const v of [2,1,0]){
+ tap(i);assert.equal(values()[i],v);assert.equal(statusLine.textContent,'')
+ }
+ state.moves=state.moves.slice(0,2)
+ }
+ const good=solution[row(bad)]
+ cells[good].onkeydown({key:'c',preventDefault(){}})
+ assert.equal(values()[good],1)
+ $('#clue').onclick();$('#reveal').onclick()
+ assert.equal(values()[bad],0);assert.equal(values()[good],1)
+ assert($('#reason').innerHTML.includes('same row'))
+ $('#back').onclick();assert.equal(values()[bad],1)
+ for(const i of solution)if(i!==good){tap(i);tap(i)}
+ assert(!state.done)
+ tap(bad);assert(state.done)
+ `,ctx)
+}
+console.log('Cross-first taps, unrestricted placement, extra cats, undo and hints passed')
+}
+
+{
+const storage={}
+for(const n of [0,1,71,100,200,300,400,500]){
+ const ctx={navigator:{},require,storage:{},performance,location:{hash:n?'#level-'+n:''},Option:class{}}
+ vm.runInNewContext(mock+'\n'+src+`
+ cells.forEach((b,i)=>{
+ b.setPointerCapture=()=>{}
+ b.getBoundingClientRect=()=>({left:col(i)*40,top:row(i)*40,right:col(i)*40+40,bottom:row(i)*40+40})
+ })
+ const ev=i=>({clientX:col(i)*40+20,clientY:row(i)*40+20,pointerId:3,isPrimary:true,button:0})
+ const down=i=>cells[i].onpointerdown(ev(i))
+ function up(i,j){board.onpointerup(ev(j));board.onlostpointercapture(ev(j));cells[i].onclick({detail:1})}
+ const finalCell=size*size-1
+ for(const start of [1,2]){
+ play(0,start);play(2,3-start);play(size-1,start);play(finalCell,1)
+ const before=values().slice(),count=state.moves.length
+ down(0);board.onpointermove(ev(size-1));board.onpointercancel(ev(size-1))
+ assert.deepEqual(values(),before)
+ down(0);board.onpointermove(ev(size-1));up(0,0)
+ assert.equal(state.moves.length,count+1)
+ assert(values().slice(0,size).every(x=>x===0))
+ assert.equal(values()[finalCell],1)
+ $('#back').onclick();assert.deepEqual(values(),before)
+ state.moves=[];render()
+ }
+ down(0);board.onpointermove(ev(size-1));assert.equal(state.moves.length,0)
+ assert(cells[2].innerHTML.includes('cross'))
+ board.onpointermove(ev(finalCell));up(0,finalCell)
+ assert.equal(state.moves.length,1)
+ for(const i of indices)assert.equal(values()[i],!row(i)||col(i)===size-1?2:0)
+ $('#back').onclick();assert.equal(state.moves.length,0)
+ down(finalCell);up(finalCell,0)
+ for(const i of indices)assert.equal(values()[i],row(i)===col(i)?2:0)
+ $('#back').onclick()
+ for(const v of [2,1]){down(1);up(1,1);assert.equal(values()[1],v)}
+ play(2,2);down(0);board.onpointermove(ev(size-1));up(0,0)
+ assert.equal(values()[1],1);assert.equal(values()[2],2);assert.equal(values()[0],2)
+ $('#back').onclick();assert.equal(values()[0],0);assert.equal(values()[1],1)
+ down(0);board.onpointermove(ev(finalCell));board.onpointercancel(ev(finalCell))
+ assert.equal(values()[finalCell],0);assert(!cells[finalCell].innerHTML.includes('cross'))
+ down(1);up(1,1);assert.equal(values()[1],0)
+ `,ctx)
+}
+console.log('Drag, fast swipes, single taps, retracing, cancel and Undo passed')
+}
+
+{
+const storage={}
+for(const n of [0,1,101,201,301,401,500]){
+ const ctx={navigator:{},require,storage:{},performance,location:{hash:n?'#level-'+n:''},Option:class{}}
+ vm.runInNewContext(mock+'\n'+src+`
+ function hint(){$('#clue').onclick();$('#reveal').onclick()}
+ const bad=indices.find(i=>!solution.includes(i))
+ play(bad,1);hint()
+ assert.equal(values()[bad],0);assert.equal(hinted,bad);assert(cells[bad].innerHTML.includes('bulb'))
+ $('#back').onclick();assert.equal(values()[bad],1);assert.equal(hinted,-1)
+ $('#back').onclick();const first=explanation().i;play(first,2);hint()
+ assert.equal(values()[first],1);assert.equal(state.hints,2)
+ $('#back').onclick();assert.equal(values()[first],2)
+ for(let t=0;t<size;t++){const i=explanation().i;hint();assert.equal(hinted,i);assert.equal(values()[i],1)}
+ assert(state.done);assert(!dialog.open);assert(statusLine.textContent.includes('complete'))
+ $('#result').onclick();assert($('textarea').value.includes((size+2)+' hints'))
+ `,ctx)
+}
+console.log('Hint tests passed')
+}
+
+{
+const storage={}
+function openBoard(n,code){
+ const ctx={navigator:{},require,storage,performance,location:{hash:n?'#level-'+n:'',reload(){}},Option:class{}}
+ vm.runInNewContext(mock+'\n'+src+'\n'+code,ctx)
+}
+storage['catkin-solved']='[1,38]'
+storage['catkin-level-1']=JSON.stringify({done:true,hints:0,moves:[],ms:4000})
+storage['catkin-level-38']=JSON.stringify({done:true,hints:2,moves:[],ms:5000})
+openBoard(1,`
+assert.equal(best(428),2);assert.equal(best(1),1);assert.equal(total(),3)
+$('#progress').onclick()
+assert($('#content').innerHTML.includes('1 / 71'))
+assert($('#content').innerHTML.includes('1 / 96'))
+$('#retry').onclick()
+`)
+openBoard(1,`
+assert(!state.done);assert.equal(state.hints,0);assert.equal(total(),3)
+for(const i of solution)play(i,1)
+assert.equal(best(1),2);assert.equal(total(),4);assert.equal(completed.length,2)
+assert($('textarea').value.includes('★★'))
+$('#again').onclick()
+`)
+openBoard(1,`
+assert(!state.done);assert.equal(total(),4)
+$('#clue').onclick();$('#reveal').onclick()
+for(const i of solution)if(values()[i]!==1)play(i,1)
+assert.equal(total(),4);assert.equal(best(1),2)
+assert($('textarea').value.includes('★☆'))
+`)
+openBoard(0,`
+assert.equal(total(),4)
+for(const i of solution)play(i,1)
+assert.equal(total(),4);assert(!$('textarea').value.includes('★'))
+`)
+for(let i=1;i<=500;i++)storage['catkin-stars-'+i]='2'
+openBoard(2,`
+assert.equal(total(),1000);assert.equal(completed.length,500)
+assert(breakdown().includes('378 / 378'))
+$('#progress').onclick();assert(!$('#content').innerHTML.includes('Try for two'))
+`)
+console.log('Migration, replay, upgrade, best retained, daily exclusion and 1000 stars passed')
+}
+
+{
+const storage={}
+const run=new Function('require','storage','location','navigator','Option','setInterval',mock.replace('setInterval=()=>{},','')+'\n'+src+`
+assert.equal(level,numberOf(order[level-1]))
+if(level===428){
+ assert.equal(key,'catkin-level-1')
+ assert.equal(state.ms,1456)
+ assert(visited.includes(428))
+}
+let reps=0
+while(!state.done){
+ const h=explanation()
+ assert(solution.includes(h.i))
+ assert(!h.why.includes('undefined'))
+ if(level===1||level===428)console.log(h.title,h.why)
+ if(level<=71)assert(logic.choices(indices.filter(i=>values()[i]===1))[0].options.length===1)
+ play(h.i,1,true)
+ showReason(h)
+ assert(++reps<=size)
+}
+assert.equal(reps,size)
+assert(JSON.parse(storage['catkin-solved']).includes(order[level-1]))
+`)
+for(let n=1;n<=500;n++)run(require,n===428?{'catkin-level-1':'{"ms":1456,"moves":[],"hints":0,"done":false}','catkin-visited':'[1]'}:{},{hash:'#level-'+n},{},class{},()=>{})
+console.log('All 500 hint paths passed')
+}
+
+{
+// Check adjacent regions on every numbered board and a year of daily puzzles.
+const {generate,assignShades} = vm.runInNewContext(mock+'\n'+src+'\n;({generate,assignShades})',
+ {require,storage:{},location:{hash:''},performance})
+let edges=0
+function check(map,n){
+ const tones=assignShades(map,n)
+ for(let i=0;i<map.length;i++){
+ assert(tones[i]>=0&&tones[i]<4)
+ for(let j=0;j<i;j++){
+ if(map[i]===map[j])assert.equal(tones[i],tones[j])
+ else if(Math.abs(i%n-j%n)+Math.abs(Math.floor(i/n)-Math.floor(j/n))===1){
+ assert.notEqual(tones[i],tones[j]);edges++
+ }
+ }
+ }
+}
+for(const b of bank){const [map,sol]=b.split(':');check([...map],sol.length)}
+for(let i=0;i<365;i++)check(generate(Date.parse('2026-12-24')/86400000+i).regions,7)
+console.log(bank.length,'levels + 365 daily,',edges,'borders passed')
+}
