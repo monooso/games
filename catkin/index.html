@@ -49,6 +49,7 @@ small{position:absolute;top:4%;left:8%;font:600 2.6cqw system-ui}
  @keyframes hintRing{from{transform:scale(1);opacity:1}to{transform:scale(1.85);opacity:0}}
 }
 #edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke:var(--ink)}
+.tools button:disabled{opacity:.5;cursor:default}
 .tools{margin:21px 0 16px;gap:8px}
 .tools button{height:51px;flex:1;font-size:15px;padding:0 5px}
 button[aria-pressed=true],.primary,.primary:hover:enabled,button[aria-pressed=true]:hover:enabled{background:var(--active);color:var(--bg)}
@@ -132,6 +133,7 @@ th:first-child{text-align:left}
 <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .5-1 2M12 17v.2"/></symbol>
 <symbol id="settings" viewBox="0 0 24 24"><path d="M3 7h4m6 0h8M3 17h9m6 0h3"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
 <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="eraser" viewBox="0 0 24 24"><path d="M7 20l-4-4a2 2 0 0 1 0-3L13 3a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-9 9H7ZM8 8l8 8m-4 4h9"/></symbol>
 <symbol id="undo" viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10q7 0 7 9"/></symbol>
 <symbol id="hint" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4"/></symbol>
 <symbol id="clockIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></symbol>
@@ -161,7 +163,7 @@ th:first-child{text-align:left}
 <path d="M25 90v-3m6 3v-3m43 3v-3m6 3v-3" stroke-width="1.8"/>
 </svg></div>
 <div id="board" role="group" aria-label="Daily puzzle"></div>
-<aside hidden id="reason" aria-live="polite"></aside><div class="tools"><button id="back"><svg><use href="#undo"/></svg>Undo</button><button id="clue"><svg><use href="#hint"/></svg>Hint</button></div>
+<aside hidden id="reason" aria-live="polite"></aside><div class="tools"><button id="back"><svg><use href="#undo"/></svg>Undo</button><button id="clear"><svg aria-hidden="true"><use href="#eraser"/></svg>Clear</button><button id="clue"><svg><use href="#hint"/></svg>Hint</button></div>
 <div class="info"><span><svg><use href="#paw"/></svg><b id="count"></b></span><span id="timer"><svg><use href="#clockIcon"/></svg><b id="elapsed">00:00</b></span><span><svg><use href="#hint"/></svg><b id="hints"></b></span></div>
 <p role="status" id="status"></p><button id="appMenu">Install &amp; backup</button></main>
 <dialog><div class="row"><h2></h2><button aria-label="Close" id="closeDialog"><svg><use href="#cross" stroke-width="2.6"/></svg></button></div><div id="content"></div></dialog>
@@ -478,6 +480,7 @@ function render(msg=''){
  document.body.dataset.nap=prefs.animateCat?'on':'off'
  $('#timer').hidden=!prefs.clock
  const v=values(),cats=indices.filter(i=>v[i]===1)
+ if(!state.done)$('#clear').disabled=!v.some(Boolean)
  for(const i of indices)drawCell(i,v)
  $('#count').textContent=cats.length+' / '+size+' cats'
  $('#hints').textContent=state.hints+' hint'+(state.hints===1?'':'s')
@@ -530,6 +533,13 @@ function commitMove(v,i,fromHint,dragged=false){
  render(fromHint?change+' in row '+(row(i)+1)+', column '+(col(i)+1)+'.'+(state.done?' Puzzle complete!':''):'')
  if(level&&!visited.includes(level)){visited.push(level);write('catkin-visited',visited.map(n=>order[n-1]))}
  if(state.done&&!fromHint)result()
+}
+$('#clear').onclick=()=>{
+ if(state.done||stroke||!values().some(Boolean))return
+ state.moves.push(Array(size*size).fill(0))
+ hinted=-1
+ $('#reason').hidden=true
+ render('Board cleared. Undo to restore.')
 }
 $('#back').onclick=()=>{if(state.moves.pop()){hinted=-1;$('#reason').hidden=true;render()}else statusLine.textContent='No moves to undo.'}
 function popup(title,html){tick();$('h2').textContent=title;$('#content').innerHTML=html;dialog.showModal()}
