@@ -9,10 +9,22 @@ const src = html.split('<script>')[1].split('</script>')[0]
 const bank = JSON.parse(src.match(/^const bank=(.*)$/m)[1])
 
 // Check uniqueness independently by searching legal column choices row by row.
-assert.equal(new Set(bank).size,500)
+assert.equal(new Set(bank).size,525)
 for(let [index,data] of bank.entries()){
  const [a,p]=data.split(':'),n=p.length
  assert.equal(n,5+Math.floor(index/100));assert.equal(a.length,n*n)
+ if(index>=500){
+ assert.equal(n,10)
+ for(let k=0;k<n;k++){
+ const cells=Array.from(a,(c,i)=>+c===k?i:-1).filter(i=>i>=0)
+ assert(cells.length>=2)
+ const reached=new Set([cells[0]])
+ for(const i of reached)for(const j of cells){
+ if(Math.abs(i%n-j%n)+Math.abs(Math.floor(i/n)-Math.floor(j/n))===1)reached.add(j)
+ }
+ assert.equal(reached.size,cells.length)
+ }
+ }
  let count=0
  function solve(path){
  if(path.length===n){count++;assert.equal(path.join(''),p);return}
@@ -20,7 +32,7 @@ for(let [index,data] of bank.entries()){
  }
  solve([]);assert.equal(count,1)
 }
-console.log('500 distinct, unique solutions')
+console.log('525 distinct, unique solutions')
 
 // Only emulate the DOM operations needed by the game logic.
 // These checks do not exercise rendering or real browser event dispatch.
@@ -45,7 +57,7 @@ const window={addEventListener(){}},setInterval=()=>{},localStorage={
 
 {
 const storage={}
-for(const n of [0,1,100,101,200,201,300,301,400,401,500]){
+for(const n of [0,1,100,101,200,201,300,301,400,401,500,501,525]){
  const ctx={navigator:{},require,storage,performance,location:{hash:n?'#level-'+n:''},Option:class{}}
  const run=code=>vm.runInNewContext(mock+'\n'+src+'\n'+code,ctx)
  run(`assert.equal(level,${n});assert.equal(cells.length,size**2)
@@ -65,7 +77,13 @@ const ctx={navigator:{},require,storage,performance,location:{hash:''},Option:cl
 vm.runInNewContext(mock+'\n'+src+`
 $('#levels').onclick()
 const btn=$('#continue')
-for(let i=0;i<20;i++){
+$('#joel').onclick()
+assert.equal(btn.textContent,'Play level 501')
+assert($('#nextPage').disabled)
+assert(!$('#challenge').hidden)
+assert.equal(difficulty(501),'Joel mode')
+assert.equal(sizeOf(525),10)
+for(let i=0;i<21;i++){
  $('#pages').value=String(i);$('#pages').onchange()
  assert.equal(btn.textContent,'Play level '+(25*i+1))
  btn.onclick();assert.equal(location.hash,'#level-'+(25*i+1))
@@ -100,7 +118,7 @@ console.log('Motion preference and persistence passed')
 
 {
 const storage={}
-for(const n of [0,1,71,100,200,300,400,500]){
+for(const n of [0,1,71,100,200,300,400,500,501,525]){
  const ctx={navigator:{},require,storage:{},performance,location:{hash:n?'#level-'+n:''},Option:class{}}
  vm.runInNewContext(mock+'\n'+src+`
  const tap=i=>cells[i].onclick()
@@ -144,7 +162,7 @@ console.log('Mark-first taps, unrestricted placement, extra cats, undo and hints
 
 {
 const storage={}
-for(const n of [0,1,71,100,200,300,400,500]){
+for(const n of [0,1,71,100,200,300,400,500,501,525]){
  const ctx={navigator:{},require,storage:{},performance,location:{hash:n?'#level-'+n:''},Option:class{}}
  vm.runInNewContext(mock+'\n'+src+`
  cells.forEach((b,i)=>{
@@ -190,7 +208,7 @@ console.log('Drag, fast swipes, single taps, retracing, cancel and Undo passed')
 
 {
 const storage={}
-for(const n of [0,1,101,201,301,401,500]){
+for(const n of [0,1,101,201,301,401,500,501,525]){
  const ctx={navigator:{},require,storage:{},performance,location:{hash:n?'#level-'+n:''},Option:class{}}
  vm.runInNewContext(mock+'\n'+src+`
  function hint(){$('#clue').onclick();$('#reveal').onclick()}
@@ -248,9 +266,14 @@ for(let i=1;i<=500;i++)storage['catkin-stars-'+i]='2'
 openBoard(2,`
 assert.equal(total(),1000);assert.equal(completed.length,500)
 assert(breakdown().includes('378 / 378'))
+assert.equal(nextLevel(500),501)
+for(let i=501;i<=525;i++)award(i,2)
+assert.equal(nextLevel(525),0)
+assert.equal(total(),1050)
+assert(breakdown().includes('25 / 25'))
 $('#progress').onclick();assert(!$('#content').innerHTML.includes('Try for two'))
 `)
-console.log('Migration, replay, upgrade, best retained, daily exclusion and 1000 stars passed')
+console.log('Migration, replay, upgrade, best retained, daily exclusion and 1050 stars passed')
 }
 
 {
@@ -261,6 +284,10 @@ if(level===428){
  assert.equal(key,'catkin-level-1')
  assert.equal(state.ms,1456)
  assert(visited.includes(428))
+}
+if(level>500){
+ assert.equal(new Set(indices.map(letter)).size,10)
+ assert(logic.step([],solution).cost>38)
 }
 let reps=0
 while(!state.done){
@@ -276,8 +303,8 @@ while(!state.done){
 assert.equal(reps,size)
 assert(JSON.parse(storage['catkin-solved']).includes(order[level-1]))
 `)
-for(let n=1;n<=500;n++)run(require,n===428?{'catkin-level-1':'{"ms":1456,"moves":[],"hints":0,"done":false}','catkin-visited':'[1]'}:{},{hash:'#level-'+n},{},class{},()=>{})
-console.log('All 500 hint paths passed')
+for(let n=1;n<=525;n++)run(require,n===428?{'catkin-level-1':'{"ms":1456,"moves":[],"hints":0,"done":false}','catkin-visited':'[1]'}:{},{hash:'#level-'+n},{},class{},()=>{})
+console.log('All 525 hint paths passed')
 }
 
 {
