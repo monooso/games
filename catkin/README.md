@@ -12,7 +12,9 @@ Place one cat in each row, column and outlined region. Cats cannot touch, even d
 - On supported Android browsers, moves give a short vibration and completion gives a double pulse. Switch off **Haptic feedback** in Display settings to play without vibrations. Device settings may silence them.
 - Apply a hint to see a move and its explanation.
 
-The daily puzzle changes at midnight UTC. Share your time and hint count without revealing the solution. The 500 numbered levels award one star for finishing with hints and two without. Replays keep your best rating. Daily results are separate.
+The daily puzzle changes at midnight UTC. Share your time and hint count without revealing the solution. The 525 numbered levels award one star for finishing with hints and two without. Replays keep your best rating. Daily results are separate.
+
+**Joel mode** adds 25 expert puzzles on 10 × 10 boards. Open Levels → Joel mode or [play Level 501](https://catkin-daily-paws.well-isle-8075.chatgpt.site/#level-501). The usual rules apply. The 50-second challenge is optional and has no effect on stars.
 
 Catkin follows your device’s light or dark setting, even while you play. To override it, open **Display settings → Appearance** and choose **Light** or **Dark**. Choose **Use device setting** to switch automatically again. Your choice is saved in this browser. All three palettes (Pastel, Paper and Greyscale) support both modes. You can turn off shading or letters in any palette.
 
@@ -34,4 +36,4 @@ Run the checks from the repository root with Node.js (tested with Node 24).
 node catkin/test.cjs
 ```
 
-The checks load the shipped script, independently verify all 500 solutions, follow every numbered hint path and check region shading across the level bank and 365 daily boards. They also simulate controls, saved progress, replays and star scoring. Check touch input, animations, sharing and visual contrast in a browser before releasing UI changes.
+The checks load the shipped script, independently verify all 525 solutions, follow every numbered hint path and check region shading across the level bank and 365 daily boards. They also simulate controls, saved progress, replays and star scoring. Check touch input, animations, sharing and visual contrast in a browser before releasing UI changes.
