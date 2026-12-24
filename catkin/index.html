@@ -81,6 +81,7 @@ body[data-mode=dark] #board .cell[data-shade="3"]:not(.hinted){color:white}
 body[data-mode=light][data-theme=pastel] .cell .dot{opacity:.88}
 small{position:absolute;top:4%;left:8%;font:600 2.6cqw system-ui}
 #board .cell.hinted{background:var(--ink);color:var(--bg);box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 4px var(--bg);outline-color:var(--bg);z-index:1}
+#board .cell.hinted .dot{background:var(--bg)}
 .cell.hinted small{top:9%;left:11%}
 .cell.hinted svg.cat{top:23%;left:17%;width:66%;height:66%;filter:drop-shadow(0 0 1px white)}
 .cell.hinted svg.bulb{top:0;left:auto;right:0;width:35%;height:35%;min-width:15px;min-height:15px;padding:1px;background:var(--bg);color:var(--ink);border:1px solid var(--ink);border-radius:50%;stroke-width:2.4}
@@ -289,7 +290,7 @@ const {regions,solution}=level?loadLevel():generate(Date.parse(day)/86400000)
 const $=s=>document.querySelector(s),dialog=$('dialog'),statusLine=$('#status')
 function read(k,defaultValue){try{return JSON.parse(localStorage.getItem(k))||defaultValue}catch{return defaultValue}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
-const prefs={appearance:'system',theme:'pastel',letters:true,clock:true,shade:true,animateCat:true,haptics:true}
+const prefs={appearance:'system',theme:'pastel',autoMark:false,letters:true,clock:true,shade:true,animateCat:true,haptics:true}
 const savedPrefs=read('catkin-options',{})
 for(const k in prefs)prefs[k]=savedPrefs?.[k]??prefs[k]
 // The original Dark option was the dark version of Paper.
@@ -504,6 +505,11 @@ for(const i of indices){
 }
 board.insertAdjacentHTML('beforeend','<svg id="edges" aria-hidden="true" viewBox="0 0 '+size*100+' '+size*100+'"><path d="'+thin+'" style="stroke:var(--grid)" vector-effect="non-scaling-stroke" stroke-width="1.5"/><path d="'+bold+'" vector-effect="non-scaling-stroke" stroke-width="3.75"/></svg>')
 const values=()=>state.moves.at(-1)||Array(size*size).fill(0)
+// Derive automatic dots from the current board, never from the solution.
+// Saves and Undo record only the player's own cats and marks.
+function autoMarked(i,v){
+ return prefs.autoMark&&v[i]===0&&v.some((value,j)=>value===1&&conflict(i,j))
+}
 // Preview the stroke as it moves. Only a completed stroke enters undo history.
 let stroke=null,ignoreClick=false
 function beginStroke(e,i){
@@ -511,9 +517,10 @@ function beginStroke(e,i){
  ignoreClick=false
  const first=cells[0].getBoundingClientRect(),last=cells.at(-1).getBoundingClientRect()
  lastDragTick=-Infinity
- stroke={id:e.pointerId,start:i,erase:values()[i]!==0,x:e.clientX,y:e.clientY,left:first.left,top:first.top,
+ const base=values()
+ stroke={id:e.pointerId,start:i,erase:base[i]!==0||autoMarked(i,base),x:e.clientX,y:e.clientY,left:first.left,top:first.top,
  width:(last.right-first.left)/size,height:(last.bottom-first.top)/size,
- base:state.moves.at(-1),draft:values().slice(),drag:false,changed:false}
+ base:state.moves.at(-1),draft:base.slice(),drag:false,changed:false}
  cells[i].setPointerCapture(e.pointerId)
 }
 function extendStroke(e){
@@ -522,9 +529,13 @@ function extendStroke(e){
  const dx=e.clientX-s.x,dy=e.clientY-s.y
  if(!s.drag&&Math.hypot(dx,dy)<6)return
  function applyStroke(i){
- if(s.erase?s.draft[i]!==0:s.draft[i]===0){
+ if(s.erase?s.draft[i]!==0:s.draft[i]===0&&!autoMarked(i,s.draft)){
+ const removedCat=s.draft[i]===1
  s.draft[i]=s.erase?0:2;s.changed=true
  drawCell(i,s.draft)
+ if(removedCat&&prefs.autoMark){
+ for(const j of indices)if(!s.draft[j]&&conflict(i,j))drawCell(j,s.draft)
+ }
  vibrateForMove('drag')
  }
  }
@@ -565,11 +576,12 @@ setInterval(tick,1000)
 document.addEventListener('visibilitychange',tick);window.addEventListener('pagehide',tick)
 let hinted=-1
 function drawCell(i,v){
- const b=cells[i],type=['empty','cat','marked'][v[i]]
+ const automatic=autoMarked(i,v)
+ const b=cells[i],type=automatic?'automatically marked':['empty','cat','marked'][v[i]]
  const shade=prefs.theme==='pastel'?letter(i):shades[i]
  b.setAttribute('data-shade',prefs.shade?shade:0)
  const label=prefs.letters?'<small>'+letter(i)+'</small>':''
- const mark=v[i]===1?'<svg class="cat"><use href="#cat"/></svg>':v[i]===2?'<span class="dot"></span>':''
+ const mark=v[i]===1?'<svg class="cat"><use href="#cat"/></svg>':(v[i]===2||automatic)?'<span class="dot"></span>':''
  b.innerHTML=label+mark
  b.classList.toggle('hinted',i===hinted)
  if(i===hinted)b.innerHTML+='<svg aria-hidden="true" class="bulb"><use href="#hint"/></svg>'
@@ -608,7 +620,8 @@ function play(i,m,fromHint=false){
  if(state.done)return
  let v=values().slice()
  // Stored values are empty (0), cat (1) and mark (2).
- v[i]=m===undefined ? [2,0,1][v[i]] : (v[i]===m?0:m)
+ const visible=autoMarked(i,v)?2:v[i]
+ v[i]=m===undefined ? [2,0,1][visible] : (v[i]===m?0:m)
  commitMove(v,i,fromHint)
 }
 function commitMove(v,i,fromHint,dragged=false){
@@ -644,9 +657,9 @@ $('#back').onclick=()=>{if(state.moves.pop()){hinted=-1;$('#reason').hidden=true
 function popup(title,html){tick();$('h2').textContent=title;$('#content').innerHTML=html;dialog.showModal()}
 $('#closeDialog').onclick=()=>dialog.close()
 dialog.onclose=()=>last=performance.now()
-$('#rules').onclick=()=>popup('How to play','<ol><li>Place exactly one cat in each row, column and bold outlined region. Matching letters belong to the same region.</li><li>Cats must never touch, even diagonally.</li><li>Tap any square once for a <b>dot</b>, twice for a <b>cat</b> and a third time to <b>clear</b> it. You can place cats anywhere while you work out the solution.</li><li>Drag from an empty square to mark empty squares. Drag from a mark or cat to clear both marks and cats along your path. Undo reverses the whole drag.</li></ol><p>Use the arrow keys to move, C for a cat and X to mark a square. Right-click also marks a square.</p><p>The timer starts on your first move. Compare fewer hints first, then faster times. A new puzzle arrives at midnight UTC. Choose Levels for '+order.length+' extra puzzles. A dot beside a level number means you’ve started it. Joel mode (501–525) uses the same rules on a 10 × 10 board. Each saves separately in this browser. Earn one star for solving a level with hints or two without. Replay to improve your rating. Tap the star total to see your progress. Starter puzzles always have a row, column or region with just one possible square. Later levels require looking ahead to see which choices would block another cat. Hints explain the move and ignore your pencil marks.</p>')
+$('#rules').onclick=()=>popup('How to play','<ol><li>Place exactly one cat in each row, column and bold outlined region. Matching letters belong to the same region.</li><li>Cats must never touch, even diagonally.</li><li>Tap any square once for a <b>dot</b>, twice for a <b>cat</b> and a third time to <b>clear</b> it. You can place cats anywhere while you work out the solution.</li><li>Drag from an empty square to mark empty squares. Drag from a mark or cat to clear both marks and cats along your path. Undo reverses the whole drag.</li><li>Turn on <b>Auto-mark</b> in Display settings to mark each cat’s row, column and region, plus squares touching it diagonally. Automatic dots stay while any cat blocks the square. You can still tap a dot to place a cat.</li></ol><p>Use the arrow keys to move, C for a cat and X to mark a square. Right-click also marks a square.</p><p>The timer starts on your first move. Compare fewer hints first, then faster times. A new puzzle arrives at midnight UTC. Choose Levels for '+order.length+' extra puzzles. A dot beside a level number means you’ve started it. Joel mode (501–525) uses the same rules on a 10 × 10 board. Each saves separately in this browser. Earn one star for solving a level with hints or two without. Replay to improve your rating. Tap the star total to see your progress. Starter puzzles always have a row, column or region with just one possible square. Later levels require looking ahead to see which choices would block another cat. Hints explain the move and ignore your pencil marks.</p>')
 $('#prefs').onclick=()=>{
- popup('Display settings','<label>Appearance<select id="appearance"><option value="system">Use device setting</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Palette<select id="theme"><option value="pastel">Pastel (default)</option><option value="paper">Paper</option><option value="grey">Greyscale</option></select></label>'+['Region letters','Region shading','Show timer','Animate sleeping cat'].map((t,i)=>'<label>'+t+'<input type="checkbox" id="'+['letters','shade','clock','animateCat'][i]+'"></label>').join(''))
+ popup('Display settings','<label>Appearance<select id="appearance"><option value="system">Use device setting</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Palette<select id="theme"><option value="pastel">Pastel (default)</option><option value="paper">Paper</option><option value="grey">Greyscale</option></select></label>'+['Auto-mark','Region letters','Region shading','Show timer','Animate sleeping cat'].map((t,i)=>'<label>'+t+'<input type="checkbox" id="'+['autoMark','letters','shade','clock','animateCat'][i]+'"></label>').join(''))
  if(supportsHaptics)$('#content').insertAdjacentHTML('beforeend','<label>Haptic feedback<input type="checkbox" id="haptics"></label>')
  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){$('#animateCat').disabled=true;$('#animateCat').parentElement.firstChild.textContent='Animation off (reduced motion)'}
  $('#content').insertAdjacentHTML('beforeend','<button id="appMenu"></button>')
