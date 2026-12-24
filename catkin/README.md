@@ -18,7 +18,7 @@ Pastel is the default theme and gives each region its own colour and matching do
 
 ## Installation and offline play
 
-Open the hosted game and choose **Install & backup** below the board. On Android, use the install button when available or the browser menu. On iPhone, save a backup first, then use Safari’s Share menu to add Catkin to the Home Screen. Open the installed app online, choose **Offline play & backup** and restore the JSON file. Safari and the installed app can have separate saves. Backups transfer puzzle attempts and the best star ratings. Existing local attempts take priority.
+Open the hosted game and open **Display settings → Install & backup**. On Android, use the install button when available or the browser menu. On iPhone, save a backup first, then use Safari’s Share menu to add Catkin to the Home Screen. Open the installed app online, choose **Display settings → Offline play & backup** and restore the JSON file. Safari and the installed app can have separate saves. Backups transfer puzzle attempts and the best star ratings. Existing local attempts take priority.
 
 Wait for the offline ready message before disconnecting. New daily puzzles are generated on the device. Launch online to pick up updates. The downloaded HTML works independently, but installing the PWA requires HTTPS or localhost.
 
