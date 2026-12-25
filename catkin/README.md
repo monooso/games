@@ -20,7 +20,7 @@ The daily puzzle changes at midnight UTC. Share your time and hint count without
 
 Catkin follows your device’s light or dark setting, even while you play. To override it, open **Display settings → Appearance** and choose **Light** or **Dark**. Choose **Use device setting** to switch automatically again. Your choice is saved in this browser. All three palettes (Pastel, Paper and Greyscale) support both modes. You can turn off shading or letters in any palette.
 
-The default Pastel palette uses four colours. Regions sharing an edge always have different colours. Separate regions can reuse a colour, so follow the thick outlines or letters to identify them. Marking a square leaves its region colour in place beneath the tint.
+The default Pastel palette uses five colours. Regions sharing an edge always have different colours. The game spaces repeated colours apart. Separate regions can reuse a colour, so follow the thick outlines or letters to identify them. Marking a square leaves its region colour in place beneath the tint.
 
 ## Installation and offline play
 
@@ -34,7 +34,7 @@ Edit `catkin/index.html` here first. Commit changes here and publish the committ
 
 The position of a puzzle in `bank` determines its permanent, one-based save ID. The `order` array maps displayed levels to these IDs. Preserve existing IDs when changing the difficulty order. Each bank entry stores row-major region IDs, a colon and the solution column for each row, all zero-based.
 
-The region colouring search maximises the smallest colour difference across shared edges, then the total difference weighted by border length. Corner contact breaks ties. The Pastel scores use the smallest OKLab distance across light and dark appearances, both mark states on either side and standard vision plus protanopia and deuteranopia simulations. The test recalculates these scores from the CSS colours. Paper and Greyscale use the same search with tone steps.
+The region colouring search forbids identical colours across an edge. It minimises repeated colours at corners first, then across one-cell gaps, then at longer distances. For equally spaced options it maximises the smallest colour difference across shared edges, then the total difference weighted by border length. The Pastel scores use the smallest OKLab distance across light and dark appearances, both mark states on either side and standard vision plus protanopia and deuteranopia simulations. The test recalculates these scores from the CSS colours. Paper and Greyscale use the same search with tone steps.
 
 Run the checks from the repository root with Node.js (tested with Node 24).
 
