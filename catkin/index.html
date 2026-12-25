@@ -45,29 +45,19 @@ time{font-size:clamp(13px,3.6vw,15px);color:var(--muted);display:block;margin-to
 #board{aspect-ratio:1;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);border:3px solid var(--ink);border-radius:15px;overflow:hidden;box-shadow:0 5px 0 #213b3512;position:relative;container-type:inline-size;background:var(--tile)}
 .cell{touch-action:pinch-zoom;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-height:0;position:relative;border-radius:0;padding:0;display:grid;place-items:center;color:var(--muted);font-size:4.1cqw;font-weight:500}
 body[data-theme=pastel]{--grid:#697572}
-.cell[data-shade="A"]{--tile:#c3dfef;--dot:#376c94;color:var(--ink)}
-.cell[data-shade="B"]{--tile:#ffe8b5;--dot:#986219;color:var(--ink)}
-.cell[data-shade="C"]{--tile:#e2d5f4;--dot:#775797;color:var(--ink)}
-.cell[data-shade="D"]{--tile:#bde4d8;--dot:#277565;color:var(--ink)}
-.cell[data-shade="E"]{--tile:#f6c7bd;--dot:#a54f43;color:var(--ink)}
-.cell[data-shade="F"]{--tile:#e0ebbd;--dot:#597530;color:var(--ink)}
-.cell[data-shade="G"]{--tile:#f7dae6;--dot:#a14f78;color:var(--ink)}
-.cell[data-shade="H"]{--tile:#c5d0ef;--dot:#505f9c;color:var(--ink)}
-.cell[data-shade="I"]{--tile:#fff7e9;--dot:#946c4b;color:var(--ink)}
 body[data-mode=dark]{color-scheme:dark;--bg:#202626;--ink:#eeeae0;--tile:#283432;--tone1:#3a4a47;--tone2:#4c605c;--tone3:#5e7470;--muted:#d4d8cc;--grid:#d2dcd9;--line:#76807d;--active:#c6dfd2;--accent:#e5ac7e}
 body[data-mode=dark][data-theme=grey]{--bg:#1b1b1b;--ink:#f2f2f2;--tile:#262626;--tone1:#3d3d3d;--tone2:#545454;--tone3:#6c6c6c;--grid:#cacaca;--line:#808080;--muted:#d6d6d6;--active:#dedede}
 body[data-mode=dark][data-theme=pastel]{--bg:#172321;--grid:#a5b6b3}
-body[data-mode=dark] .cell[data-shade="A"]{--tile:#27465d;--dot:#9ed5ff}
-body[data-mode=dark] .cell[data-shade="B"]{--tile:#594525;--dot:#ffcf72}
-body[data-mode=dark] .cell[data-shade="C"]{--tile:#49395e;--dot:#d9b7ff}
-body[data-mode=dark] .cell[data-shade="D"]{--tile:#205247;--dot:#85e3c4}
-body[data-mode=dark] .cell[data-shade="E"]{--tile:#643b34;--dot:#ffa899}
-body[data-mode=dark] .cell[data-shade="F"]{--tile:#404f2d;--dot:#c4dd83}
-body[data-mode=dark] .cell[data-shade="G"]{--tile:#58334c;--dot:#ffaeda}
-body[data-mode=dark] .cell[data-shade="H"]{--tile:#343f66;--dot:#b2c4ff}
-body[data-mode=dark] .cell[data-shade="I"]{--tile:#443d36;--dot:#eed1ad}
-.cell[data-shade="J"]{--tile:#b5e4ec;--dot:#266e80}
-body[data-mode=dark] .cell[data-shade="J"]{--tile:#204c58;--dot:#79dfef}
+body[data-theme=pastel] #board{--ink:#152938;--grid:#536277}
+body[data-mode=dark][data-theme=pastel] #board{--ink:#fcfcff;--grid:#adbbcf}
+.cell[data-shade="A"]{--tile:#95afff;--dot:#142d64;color:var(--ink)}
+.cell[data-shade="B"]{--tile:#ffeb77;--dot:#573900;color:var(--ink)}
+.cell[data-shade="C"]{--tile:#effaff;--dot:#174761;color:var(--ink)}
+.cell[data-shade="D"]{--tile:#dd9965;--dot:#50270d;color:var(--ink)}
+body[data-mode=dark] .cell[data-shade="A"]{--tile:#282599;--dot:#e0eaff;color:var(--ink)}
+body[data-mode=dark] .cell[data-shade="B"]{--tile:#735700;--dot:#fff4cd;color:var(--ink)}
+body[data-mode=dark] .cell[data-shade="C"]{--tile:#006572;--dot:#e0fffe;color:var(--ink)}
+body[data-mode=dark] .cell[data-shade="D"]{--tile:#10131c;--dot:#dce6ff;color:var(--ink)}
 #board .cell{background:var(--tile)}
 #board .cell[data-shade="1"]{background:var(--tone1)}
 #board .cell[data-shade="2"]{background:var(--tone2);color:var(--ink)}
@@ -79,8 +69,7 @@ body[data-mode=dark] #board .cell[data-shade="3"]:not(.hinted){color:white}
 .cell.marked{box-shadow:inset 0 0 0 100px rgb(0 0 0 / 7%)}
 body[data-mode=dark] .cell.marked{box-shadow:inset 0 0 0 100px rgb(255 255 255 / 7%)}
 .cell .dot{position:absolute;width:18%;aspect-ratio:1;border-radius:50%;background:var(--dot,var(--ink));top:41%;left:41%;opacity:.75}
-/* Light pastel dots start with less contrast against their tiles. */
-body[data-mode=light][data-theme=pastel] .cell .dot{opacity:.88}
+body[data-theme=pastel] .cell .dot{opacity:.88}
 small{position:absolute;top:4%;left:8%;font:600 2.6cqw system-ui}
 #board .cell.hinted{background:var(--ink);color:var(--bg);box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 4px var(--bg);outline-color:var(--bg);z-index:1}
 #board .cell.hinted .dot{background:var(--bg)}
@@ -325,36 +314,57 @@ function vibrateForMove(kind){
  try{navigator.vibrate(kind==='solved'?[30,45,50]:10)}catch{/* Device policies may block vibration. */}
 }
 let state=read(key,{moves:[],ms:0,hints:0,done:false}),last=performance.now()
-function assignShades(map,width){
- const neighbours=new Map([...new Set(map)].map(id=>[id,new Set()]))
- function connect(a,b){
- if(a===b)return
- neighbours.get(a).add(b)
- neighbours.get(b).add(a)
+// Worst OKLab distance × 1000 over both appearances, mark states and
+// normal, protanopic and deuteranopic vision. See the palette test.
+const pastelGaps=[[0,252,132,189],[252,0,130,149],[132,130,0,202],[189,149,202,0]]
+const tonalGaps=[[0,1,2,3],[1,0,1,2],[2,1,0,1],[3,2,1,0]]
+function assignShades(map,width,gaps=tonalGaps){
+ const ids=[...new Set(map)]
+ const edges=ids.map(()=>ids.map(()=>0)),corners=ids.map(()=>ids.map(()=>0))
+ function connect(matrix,i,j){
+  const a=ids.indexOf(map[i]),b=ids.indexOf(map[j])
+  if(a!==b){matrix[a][b]++;matrix[b][a]++}
  }
  for(let i=0;i<map.length;i++){
- if(i%width)connect(map[i],map[i-1])
- if(i>=width)connect(map[i],map[i-width])
+  if(i%width)connect(edges,i,i-1)
+  if(i<width)continue
+  connect(edges,i,i-width)
+  if(i%width)connect(corners,i,i-width-1)
+  if(i%width<width-1)connect(corners,i,i-width+1)
  }
- // Try the most constrained regions first. Backtrack if a choice blocks a later region.
- const ids=[...neighbours.keys()].sort((a,b)=>neighbours.get(b).size-neighbours.get(a).size)
- const shades=new Map()
- function paint(k){
- if(k===ids.length)return true
- const id=ids[k],used=[...neighbours.get(id)].filter(n=>shades.has(n)).map(n=>shades.get(n))
- const gap=x=>Math.min(4,...used.map(y=>Math.abs(x-y)))
- for(const tone of [0,3,1,2].sort((a,b)=>gap(b)-gap(a))){
- if(used.includes(tone))continue
- shades.set(id,tone)
- if(paint(k+1))return true
- shades.delete(id)
+ // Visit highly connected regions first so weak branches can be pruned early.
+ const degree=edges.map(row=>row.filter(Boolean).length)
+ const order=ids.map((_,i)=>i).sort((a,b)=>degree[b]-degree[a])
+ const colours=[]
+ let best,minimum=0,total=-1,diagonal=-1
+ function paint(k,weakest,sum,cornerSum){
+  if(k===ids.length){
+   if(weakest>minimum||sum>total||(sum===total&&cornerSum>diagonal)){
+    best=colours.slice();minimum=weakest;total=sum;diagonal=cornerSum
+   }
+   return
+  }
+  const a=order[k]
+  for(let tone=0;tone<4;tone++){
+   let low=weakest,score=sum,tie=cornerSum
+   for(let j=0;j<k;j++){
+    const b=order[j],gap=gaps[tone][colours[b]]
+    if(edges[a][b]){
+     if(gap<low)low=gap
+     score+=edges[a][b]*gap
+    }else tie+=corners[a][b]*gap
+   }
+   if(!low||low<minimum)continue
+   colours[a]=tone
+   paint(k+1,low,score,tie)
+  }
  }
- return false
- }
- if(!paint(0))throw Error('Invalid region map')
- return map.map(id=>shades.get(id))
+ paint(0,Infinity,0,0)
+ if(!best)throw Error('Invalid region map')
+ return map.map(id=>best[ids.indexOf(id)])
 }
 const shades=assignShades(regions,size)
+const pastel=assignShades(regions,size,pastelGaps).map(t=>'ABCD'[t])
 const letters=[...new Set(regions)],letter=i=>'ABCDEFGHIJ'[letters.indexOf(regions[i])]
 $('time').textContent=new Date(day).toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short'})
 const completed=read('catkin-solved',[]).map(numberOf)
@@ -580,7 +590,7 @@ let hinted=-1
 function drawCell(i,v){
  const automatic=autoMarked(i,v)
  const b=cells[i],type=automatic?'automatically marked':['empty','cat','marked'][v[i]]
- const shade=prefs.theme==='pastel'?letter(i):shades[i]
+ const shade=prefs.theme==='pastel'?pastel[i]:shades[i]
  b.setAttribute('data-shade',prefs.shade?shade:0)
  const label=prefs.letters?'<small>'+letter(i)+'</small>':''
  const marked=v[i]===2||automatic
