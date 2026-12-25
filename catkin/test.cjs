@@ -384,7 +384,8 @@ run(`
  cells[i].setAttribute=(key,val)=>{if(key==='data-shade')tones.add(val)}
  }
  cells[0].onclick()
- assert.equal(tones.size,size)
+ assert(tones.size>=2&&tones.size<=4)
+ assert([...tones].every(t=>'ABCD'.includes(t)))
  assert(cells[0].innerHTML.includes('class="dot"'))
  $('#prefs').onclick()
  assert(!$('#content').innerHTML.includes('crosses'))
@@ -447,17 +448,56 @@ console.log('Pastel regions, unshaded dots, saved marks and legacy preferences p
 }
 
 // Check adjacent regions on every numbered board and a year of daily puzzles.
-const {generate,assignShades} = vm.runInNewContext(mock+'\n'+src+'\n;({generate,assignShades})',
+const {generate,assignShades,pastelGaps} = vm.runInNewContext(mock+'\n'+src+'\n;({generate,assignShades,pastelGaps})',
  {require,storage:{},location:{hash:''},performance})
+// Recalculate the table from the shipped colours. Machado et al. (2009)
+// full-severity matrices operate on linear sRGB, before conversion to OKLab.
+const visions=[
+ [[1,0,0],[0,1,0],[0,0,1]],
+ [[.152286,1.052583,-.204868],[.114503,.786281,.099216],[-.003882,-.048116,1.051998]],
+ [[.367322,.860646,-.227968],[.280085,.672501,.047413],[-.011820,.042940,.968881]]
+]
+function multiply(matrix,rgb){
+ return matrix.map(row=>row.reduce((v,x,i)=>v+x*rgb[i],0))
+}
+function sample(hex,dark,marked,vision){
+ const rgb=hex.match(/../g).map(h=>{
+  const v=parseInt(h,16),x=(marked?Math.round(.93*v+(dark?255*.07:0)):v)/255
+  return x<=.04045?x/12.92:((x+.055)/1.055)**2.4
+ })
+ const simulated=multiply(vision,rgb).map(x=>Math.max(0,Math.min(1,x)))
+ const lms=multiply([[.41222147,.53633254,.05144599],[.2119035,.68069955,.10739696],[.08830246,.28171884,.6299787]],simulated)
+ return multiply([[.210454,.793618,-.004072],[1.977998,-2.428592,.450594],[.025904,.782772,-.808676]],lms.map(Math.cbrt))
+}
+const measured=pastelGaps.map(row=>row.map(()=>Infinity))
+for(const dark of [false,true]){
+ const tiles=Array.from(html.matchAll(/^(body\[data-mode=dark\] )?\.cell\[data-shade="([A-D])"\]\{--tile:#(\w{6})/gm))
+  .filter(m=>!!m[1]===dark)
+ assert.equal(tiles.map(m=>m[2]).join(''),'ABCD')
+ for(const vision of visions){
+  const labs=tiles.map(m=>[false,true].map(mark=>sample(m[3],dark,mark,vision)))
+  for(const [i,left] of labs.entries())for(const [j,right] of labs.entries()){
+   for(const a of left)for(const b of right){
+    const distance=Math.hypot(...a.map((x,k)=>x-b[k]))
+    measured[i][j]=Math.min(measured[i][j],Math.round(distance*1000))
+   }
+  }
+ }
+}
+assert.equal(JSON.stringify(measured),JSON.stringify(pastelGaps))
+// A pair can take the strongest contrast. A triangle needs the best three-way split.
+assert.equal(assignShades([0,1,0,1],2,pastelGaps).sort().join(''),'0011')
+assert.equal(assignShades([0,0,1,2],2,pastelGaps).slice(1).sort().join(''),'013')
 let edges=0
 function check(map,n){
- const tones=assignShades(map,n)
+ const tones=assignShades(map,n),colours=assignShades(map,n,pastelGaps)
  for(let i=0;i<map.length;i++){
  assert(tones[i]>=0&&tones[i]<4)
  for(let j=0;j<i;j++){
  if(map[i]===map[j])assert.equal(tones[i],tones[j])
  else if(Math.abs(i%n-j%n)+Math.abs(Math.floor(i/n)-Math.floor(j/n))===1){
- assert.notEqual(tones[i],tones[j]);edges++
+ assert.notEqual(tones[i],tones[j])
+ assert(pastelGaps[colours[i]][colours[j]]>=129);edges++
  }
  }
  }
