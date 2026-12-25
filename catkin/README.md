@@ -22,6 +22,8 @@ Catkin follows your device’s light or dark setting, even while you play. To ov
 
 The default Pastel palette uses five colours. Regions sharing an edge always have different colours. The game spaces repeated colours apart. Separate regions can reuse a colour, so follow the thick outlines or letters to identify them. Marking a square leaves its region colour in place beneath the tint.
 
+Turn on **Display settings → Festive theme** for fairy lights, snow, fir trees and a Santa hat for the sleeping cat. It works with every palette in light and dark mode. It starts off and the browser remembers your choice.
+
 ## Installation and offline play
 
 Open the hosted game and open **Display settings → Install & backup**. On Android, use the install button when available or the browser menu. On iPhone, save a backup first, then use Safari’s Share menu to add Catkin to the Home Screen. Open the installed app online, choose **Display settings → Offline play & backup** and restore the JSON file. Safari and the installed app can have separate saves. Backups transfer puzzle attempts and the best star ratings. Existing local attempts take priority.
