@@ -173,6 +173,22 @@ dialog #closeDialog{padding:0;min-width:44px}
 dialog input{flex:none}
 #installNow{width:100%}
 #saveGame,#restoreGame{font-size:14px;padding:0 8px}
+/* Seasonal artwork sits behind the controls and leaves the board palette intact. */
+.festive{display:none}
+body[data-festive=on] .festive{display:block}
+body[data-festive=on][data-mode=light]{--bg:#fff9eb;--active:#125142;--berry:#a32d3c;--pine:#236051;--snow:#50827b;--star:#d99326}
+body[data-festive=on][data-mode=dark]{--bg:#0d2827;--active:#f8d48c;--berry:#ffa399;--pine:#508979;--snow:#e4fbf6;--star:#ffdc86}
+body[data-festive=on] .brand,body[data-festive=on] h1,body[data-festive=on] h2{color:var(--berry)}
+body[data-festive=on] #timer{background:var(--wash)}
+body[data-festive=on] #board{box-shadow:0 4px 0 color-mix(in srgb,var(--star) 60%,transparent)}
+.winter{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.winter svg{position:absolute;left:0;width:100%;stroke:none}
+.winter .sky{height:100%;opacity:.21}
+.winter .wood{bottom:0;height:clamp(100px,23vh,220px);color:var(--pine);mask-image:linear-gradient(to right,black,transparent max(16%,50% - 265px),transparent min(84%,50% + 265px),black)}
+.winter .lights{top:0;height:26px}
+@media(max-width:760px){
+ .winter .wood{mask-image:linear-gradient(to right,black,transparent 27%,transparent 73%,black);opacity:.38;height:100px}
+}
 </style>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
 <symbol id="cat" viewBox="0 0 40 40">
@@ -193,6 +209,48 @@ dialog input{flex:none}
 <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></symbol>
 <symbol id="tiles" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
 </svg>
+<div class="winter festive" aria-hidden="true">
+ <svg class="sky">
+  <defs>
+   <path id="flake" fill="none" stroke="var(--snow)" stroke-width="1.3" d="M0-9V9M-7.8-4.5l15.6 9M-7.8 4.5l15.6-9M-3-7l3 3 3-3M-3 7l3-3 3 3M-7-1l3.5-1-1-4M7 1l-3.5 1 1 4M7-1l-3.5-1 1-4M-7 1l3.5 1-1 4"/>
+   <pattern id="flurry" width="253" height="211" patternUnits="userSpaceOnUse">
+    <use href="#flake" transform="translate(30 135) rotate(15)"/>
+    <use href="#flake" transform="translate(184 65) scale(.72)"/>
+    <path fill="var(--star)" d="M104 43q1 7 6 8-5 1-6 8-1-7-6-8 5-1 6-8M218 153q1 5 5 6-4 1-5 6-1-5-5-6 4-1 5-6"/>
+    <g fill="var(--snow)"><circle cx="21" cy="48" r="1.6"/><circle cx="82" cy="98" r="1.2"/><circle cx="133" cy="152" r="2"/><circle cx="147" cy="18" r="1.3"/><circle cx="63" cy="191" r="1.6"/><circle cx="233" cy="92" r="2"/><circle cx="178" cy="202" r="1.5"/></g>
+   </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#flurry)"/>
+ </svg>
+ <svg class="wood" viewBox="0 0 600 190" preserveAspectRatio="none">
+  <defs><path id="fir" d="M0 0 17 38 10 36 26 64 17 61 34 93 5 89 5 105H-5V89L-34 93-17 61-26 64-10 36-17 38Z"/></defs>
+  <g fill="currentColor" opacity=".18">
+   <path d="M0 112Q130 195 280 179T600 103V190H0Z"/>
+   <use href="#fir" transform="translate(39 26)"/><use href="#fir" transform="translate(103 91) scale(.7)"/>
+   <use href="#fir" transform="translate(567 12)"/><use href="#fir" transform="translate(519 65) scale(.8)"/>
+  </g>
+  <g fill="currentColor" opacity=".42">
+   <path d="M0 166Q190 204 384 182T600 153V190H0Z"/>
+   <use href="#fir" transform="translate(4 49) scale(1.3)"/><use href="#fir" transform="translate(72 92) scale(.95)"/>
+   <use href="#fir" transform="translate(545 57) scale(1.15)"/><use href="#fir" transform="translate(594 78) scale(.9)"/>
+  </g>
+ </svg>
+ <svg class="lights">
+  <defs>
+   <g id="bulb"><circle cy="7" r="8" fill="currentColor" opacity=".16"/><rect x="-2.6" y="0" width="5.2" height="5" rx="1" fill="var(--pine)"/><ellipse cy="8" rx="3.8" ry="5.1" fill="currentColor"/><path stroke="white" opacity=".8" stroke-width="1.1" d="M-1.6 6v2"/></g>
+   <pattern id="string" width="216" height="26" patternUnits="userSpaceOnUse">
+    <path stroke="var(--pine)" stroke-width="1.5" d="M0 0Q108 22 216 0"/>
+    <use href="#bulb" color="#df4a46" transform="translate(18 3) rotate(18)"/>
+    <use href="#bulb" color="#ffbd41" transform="translate(54 8) rotate(-12)"/>
+    <use href="#bulb" color="#42a990" transform="translate(90 11) rotate(8)"/>
+    <use href="#bulb" color="#df4a46" transform="translate(126 11) rotate(-10)"/>
+    <use href="#bulb" color="#ffbd41" transform="translate(162 8) rotate(12)"/>
+    <use href="#bulb" color="#42a990" transform="translate(198 3) rotate(-18)"/>
+   </pattern>
+  </defs>
+  <rect width="100%" height="26" fill="url(#string)"/>
+ </svg>
+</div>
 <header><nav aria-label="Catkin">
  <button id="progress" title="Your progress">★ 0</button>
  <div class="brand"><svg aria-hidden="true"><use href="#cat"/></svg>Catkin</div>
@@ -223,6 +281,12 @@ dialog input{flex:none}
 <g class="sleepy">
 <path fill="#fff" d="M23 65 26 46Q27 43 30 45l14 10q10-3 22-1l14-12q4-3 5 2l4 22C97 97 10 99 23 65Z"/>
 <path fill="#191b20" stroke="none" d="M23 65 26 46Q27 43 30 45l14 10 9-2C56 59 47 60 51 67C56 78 37 81 33 72Q31 67 23 68ZM68 53 80 42q4-3 5 2l3 15C80 63 80 53 73 56Q69 57 68 53Z"/>
+<g class="festive" stroke="#191b20" stroke-width="2.3">
+ <path fill="#db4042" d="M36 51Q48 26 67 23Q81 21 95 36L91 40 75 36 71 53Z"/>
+ <path fill="#a51d32" stroke="none" d="M72 34l-3 15-14-2q10-2 17-13"/>
+ <path fill="#fff9ed" d="M35 48Q52 43 74 49Q80 52 75 59Q55 54 36 59Q30 57 35 48Z"/>
+ <circle cx="94" cy="38" r="7" fill="#fff9ed"/>
+</g>
 <path stroke="#fff" d="M36 69q5 6 10 0"/>
 <path d="M64 68q5 6 10 0M54 74h3l-1.5 2ZM29 74l-14-2m15 6-12 3m63-8 13-3m-13 7 12 2"/>
 </g>
@@ -289,7 +353,7 @@ const {regions,solution}=level?loadLevel():generate(Date.parse(day)/86400000)
 const $=s=>document.querySelector(s),dialog=$('dialog'),statusLine=$('#status')
 function read(k,defaultValue){try{return JSON.parse(localStorage.getItem(k))||defaultValue}catch{return defaultValue}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
-const prefs={appearance:'system',theme:'pastel',autoMark:false,letters:true,clock:true,shade:true,animateCat:true,haptics:true}
+const prefs={appearance:'system',theme:'pastel',festive:false,autoMark:false,letters:true,clock:true,shade:true,animateCat:true,haptics:true}
 const savedPrefs=read('catkin-options',{})
 for(const k in prefs)prefs[k]=savedPrefs?.[k]??prefs[k]
 // The original Dark option was the dark version of Paper.
@@ -299,10 +363,11 @@ if(!['system','light','dark'].includes(prefs.appearance))prefs.appearance='syste
 const deviceDark=window.matchMedia?.('(prefers-color-scheme: dark)')
 function applyAppearance(){
  const dark=prefs.appearance==='system'?deviceDark?.matches:prefs.appearance==='dark'
+ document.body.dataset.festive=prefs.festive?'on':'off'
  document.body.dataset.theme=prefs.theme
  document.body.dataset.mode=dark?'dark':'light'
  const colours=dark?{pastel:'#172321',paper:'#202626',grey:'#1b1b1b'}:{pastel:'#eff6f1',paper:'#faf7ef',grey:'#ececec'}
- $('meta[name="theme-color"]').content=colours[prefs.theme]
+ $('meta[name="theme-color"]').content=prefs.festive?(dark?'#0d2827':'#fff9eb'):colours[prefs.theme]
 }
 applyAppearance()
 if(deviceDark?.addEventListener)deviceDark.addEventListener('change',applyAppearance)
@@ -690,13 +755,13 @@ $('#closeDialog').onclick=()=>dialog.close()
 dialog.onclose=()=>last=performance.now()
 $('#rules').onclick=()=>popup('How to play','<ol><li>Place exactly one cat in each row, column and bold outlined region. Matching letters belong to the same region.</li><li>Cats must never touch, even diagonally.</li><li>Tap any square once for a <b>dot</b>, twice for a <b>cat</b> and a third time to <b>clear</b> it. You can place cats anywhere while you work out the solution.</li><li>Drag from an empty square to mark empty squares. Drag from a mark or cat to clear both marks and cats along your path. Undo reverses the whole drag.</li><li>Turn on <b>Auto-mark</b> in Display settings to mark each cat’s row, column and region, plus squares touching it diagonally. Automatic dots stay while any cat blocks the square. You can still tap a dot to place a cat.</li></ol><p>Use the arrow keys to move, C for a cat and X to mark a square. Right-click also marks a square.</p><p>The timer starts on your first move. Compare fewer hints first, then faster times. A new puzzle arrives at midnight UTC. Choose Levels for '+order.length+' extra puzzles. A dot beside a level number means you’ve started it. Joel mode (501–525) uses the same rules on a 10 × 10 board. Each saves separately in this browser. Earn one star for solving a level with hints or two without. Replay to improve your rating. Tap the star total to see your progress. Starter puzzles always have a row, column or region with just one possible square. Later levels require looking ahead to see which choices would block another cat. Hints explain the move and ignore your pencil marks.</p>')
 $('#prefs').onclick=()=>{
- popup('Display settings','<label>Appearance<select id="appearance"><option value="system">Use device setting</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Palette<select id="theme"><option value="pastel">Pastel (default)</option><option value="paper">Paper</option><option value="grey">Greyscale</option></select></label>'+['Auto-mark','Region letters','Region shading','Show timer','Animate sleeping cat'].map((t,i)=>'<label>'+t+'<input type="checkbox" id="'+['autoMark','letters','shade','clock','animateCat'][i]+'"></label>').join(''))
+ popup('Display settings','<label>Appearance<select id="appearance"><option value="system">Use device setting</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Palette<select id="theme"><option value="pastel">Pastel (default)</option><option value="paper">Paper</option><option value="grey">Greyscale</option></select></label>'+['Festive theme','Auto-mark','Region letters','Region shading','Show timer','Animate sleeping cat'].map((t,i)=>'<label>'+t+'<input type="checkbox" id="'+['festive','autoMark','letters','shade','clock','animateCat'][i]+'"></label>').join(''))
  if(supportsHaptics)$('#content').insertAdjacentHTML('beforeend','<label>Haptic feedback<input type="checkbox" id="haptics"></label>')
  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){$('#animateCat').disabled=true;$('#animateCat').parentElement.firstChild.textContent='Animation off (reduced motion)'}
  $('#content').insertAdjacentHTML('beforeend','<button id="appMenu"></button>')
  $('#appMenu').textContent=installed()?'Offline play & backup':'Install & backup'
  $('#appMenu').onclick=openInstall
- for(const k in prefs){const el=$('#'+k);if(!el||el.disabled)continue;const prop=(k==='theme'||k==='appearance')?'value':'checked';el[prop]=prefs[k];el.onchange=()=>{prefs[k]=el[prop];write('catkin-options',prefs);if(prop==='value')applyAppearance();if(k==='haptics')vibrateForMove('tap');render()}}
+ for(const k in prefs){const el=$('#'+k);if(!el||el.disabled)continue;const prop=(k==='theme'||k==='appearance')?'value':'checked';el[prop]=prefs[k];el.onchange=()=>{prefs[k]=el[prop];write('catkin-options',prefs);if(prop==='value'||k==='festive')applyAppearance();if(k==='haptics')vibrateForMove('tap');render()}}
 }
 function reasoning(size,regions){
  const ids=Array.from({length:size*size},(_,i)=>i),r=i=>Math.floor(i/size),c=i=>i%size
