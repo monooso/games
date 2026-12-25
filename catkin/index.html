@@ -121,7 +121,10 @@ textarea{width:100%;resize:none;margin:16px 0;line-height:1.5}
 #challenge{font-size:15px;color:var(--muted)}
 #pages{width:100%;font-size:16px}
 #continue{width:100%;margin-bottom:14px}
-#nextResult{width:100%}
+dialog .tools{margin:0;align-items:stretch;line-height:1.3}
+dialog .tools+.tools{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+dialog .action{text-wrap:balance}
+#notice:empty{display:none}
 @media(max-width:370px){#grid{gap:3px}dialog{padding:15px}}
 #reason{margin-top:14px;border:1px solid var(--line);border-left:5px solid var(--active);padding:12px 14px;background:var(--tile);border-radius:12px;font-size:15px;line-height:1.5}
 #reason strong{display:block;margin-bottom:4px}
@@ -159,11 +162,10 @@ progress{display:block;width:100%;height:12px;margin:9px auto;accent-color:var(-
 table{width:100%;border-collapse:collapse;font-size:clamp(13px,3.6vw,15px);font-variant-numeric:tabular-nums}
 td,th{text-align:right;padding:7px 0;border-bottom:1px solid var(--line)}
 th:first-child{text-align:left}
-#retry,#browse,#again{width:100%;margin-top:6px}
-#replay{flex:.85}
+#retry,#browse{width:100%;margin-top:6px}
 #starResult{margin-top:14px;font-weight:600}
 #appMenu{margin-top:10px;width:100%;background:var(--wash);color:var(--active)}
-@media(max-width:390px){.tools button:not(.action){font-size:13px}.tools{gap:4px}}
+@media(max-width:390px){.tools{gap:4px}}
 dialog h2{font-size:clamp(23px,6vw,29px)}
 dialog label{gap:8px}
 dialog select{max-width:100%;min-width:0}
@@ -181,6 +183,10 @@ dialog input{flex:none}
 <symbol id="settings" viewBox="0 0 24 24"><path d="M3 7h4m6 0h8M3 17h9m6 0h3"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
 <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
 <symbol id="eraser" viewBox="0 0 24 24"><path d="M7 20l-4-4a2 2 0 0 1 0-3L13 3a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-9 9H7ZM8 8l8 8m-4 4h9"/></symbol>
+<symbol id="shareIcon" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1"/></symbol>
+<symbol id="copyIcon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="14" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2"/></symbol>
+<symbol id="replayIcon" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></symbol>
+<symbol id="nextIcon" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
 <symbol id="undo" viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10q7 0 7 9"/></symbol>
 <symbol id="hint" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4"/></symbol>
 <symbol id="clockIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></symbol>
@@ -623,17 +629,17 @@ function render(msg=''){
  statusLine.textContent=msg
  tick();write(key,state)
  if(state.done){
- $('.tools').innerHTML='<button class="primary" id="result">Share result</button>';$('#result').onclick=result
- if(level){
- $('.tools').insertAdjacentHTML('beforeend','<button id="replay">Replay</button>')
- $('#replay').onclick=replay
- }
  const next=nextLevel(level)
- if(next){
- $('.tools').insertAdjacentHTML('beforeend','<button id="next">Level '+next+' →</button>')
- $('#next').onclick=()=>go(next)
+ $('.tools').innerHTML=action('result','share','Share result')+
+  (level?action('replay','replay','Replay'):'')+
+  (next?action('next','next','Level '+next):'')
+ $('#result').onclick=result
+ if(level)$('#replay').onclick=replay
+ if(next)$('#next').onclick=()=>go(next)
  }
- }
+}
+function action(id,icon,label){
+ return '<button class="action" id="'+id+'"><svg aria-hidden="true"><use href="#'+icon+'Icon"/></svg>'+label+'</button>'
 }
 function conflict(i,j){
  if(row(i)===row(j))return 'row'
@@ -834,16 +840,15 @@ $('#clue').onclick=()=>{
  }}
 function result(){
  const score='Catkin · '+(level?'Level '+level:day)+'\n'+size+'/'+size+' cats · '+clock()+' · '+hintSummary()+'\n'+(level?symbols[starsFor(state)]+' · '+difficulty(level):'🐾 '.repeat(size).trim())
- popup('All '+size+' found!',(level?'<div id="starResult">'+symbols[starsFor(state)]+' This attempt · '+symbols[best(level)]+' Best</div>':'')+'<textarea aria-label="Result" readonly rows="3"></textarea><div class="row"><button class="primary" id="copy">Copy result</button><button id="share">Share…</button></div><p role="status" id="notice"></p>')
  const next=nextLevel(level)
- if(next){
- $('#content').insertAdjacentHTML('beforeend','<button id="nextResult" class="primary">Play level '+next+' →</button>')
- $('#nextResult').onclick=()=>go(next)
- }
- if(level){
- $('#content').insertAdjacentHTML('beforeend','<button id="again">'+(best(level)===1?'Replay for a second star':'Replay level')+'</button>')
- $('#again').onclick=replay
- }
+ const playOn=(level?action('again','replay',best(level)===1?'Replay for a second star':'Replay level'):'')+
+  (next?action('nextResult','next','Play level '+next):'')
+ popup('All '+size+' found!',(level?'<div id="starResult">'+symbols[starsFor(state)]+' This attempt · '+symbols[best(level)]+' Best</div>':'')+
+  '<textarea aria-label="Result" readonly rows="3"></textarea>'+
+  '<div class="tools">'+action('copy','copy','Copy result')+action('share','share','Share…')+'</div>'+
+  (playOn?'<div class="tools">'+playOn+'</div>':'')+'<p role="status" id="notice"></p>')
+ if(next)$('#nextResult').onclick=()=>go(next)
+ if(level)$('#again').onclick=replay
  const box=$('textarea');box.value=score
  $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(score);$('#notice').textContent='Result copied.'}catch{box.select();$('#notice').textContent='Select Copy to share your result.'}}
  $('#share').hidden=!navigator.share
