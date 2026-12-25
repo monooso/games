@@ -408,6 +408,43 @@ run(`
 console.log('Pastel regions, unshaded dots, saved marks and legacy preferences passed')
 }
 
+// Festive decorations are independent of the palette, appearance and game state.
+{
+ const storage={}
+ const run=code=>vm.runInNewContext(mock+'\n'+src+'\n'+code,{require,storage,performance,location:{hash:'#level-385'}})
+ run(`
+ assert.equal(document.body.dataset.festive,'off')
+ play(0,2)
+ const before=JSON.stringify(values())
+ $('#prefs').onclick()
+ assert($('#content').innerHTML.includes('Festive theme'))
+ $('#festive').checked=true;$('#festive').onchange()
+ assert.equal(document.body.dataset.festive,'on')
+ for(const theme of ['pastel','paper','grey']){
+  $('#theme').value=theme;$('#theme').onchange()
+  for(const mode of ['light','dark']){
+   $('#appearance').value=mode;$('#appearance').onchange()
+   assert.equal(document.body.dataset.theme,theme)
+   assert.equal(document.body.dataset.mode,mode)
+   assert.equal(document.body.dataset.festive,'on')
+   assert.equal(JSON.stringify(values()),before)
+  }
+ }
+ `)
+ run(`
+ $('#prefs').onclick()
+ assert($('#festive').checked)
+ assert.equal(document.body.dataset.festive,'on')
+ $('#festive').checked=false;$('#festive').onchange()
+ assert.equal(document.body.dataset.festive,'off')
+ assert.equal(document.body.dataset.theme,'grey')
+ assert.equal(document.body.dataset.mode,'dark')
+ assert.equal(values()[0],2)
+ `)
+ run("assert.equal(document.body.dataset.festive,'off')")
+ console.log('Festive theme, persistence and palette independence passed')
+}
+
 // Device changes must not redraw a move, disturb an active board or override a manual selection.
 {
  const storage={}
