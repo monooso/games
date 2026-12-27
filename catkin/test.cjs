@@ -61,6 +61,18 @@ for(const n of [0,1,100,101,200,201,300,301,400,401,500,501,525]){
  const ctx={navigator:{},require,storage,performance,location:{hash:n?'#level-'+n:''},Option:class{}}
  const run=code=>vm.runInNewContext(mock+'\n'+src+'\n'+code,ctx)
  run(`assert.equal(level,${n});assert.equal(cells.length,size**2)
+ const orderSeen=[...new Set(regions)]
+ for(const i of indices){
+  const n=orderSeen.indexOf(regions[i])+1
+  assert(cells[i].innerHTML.includes('<small>'+n+'</small>'))
+  const group=logic.choices([]).find(g=>g.name==='Region '+n)
+  assert(group.all.includes(i))
+ }
+ $('#prefs').onclick()
+ assert($('#content').innerHTML.includes('Region numbers'))
+ $('#numbers').checked=false;$('#numbers').onchange()
+ assert(!cells[0].innerHTML.includes('<small>'))
+ $('#numbers').checked=true;$('#numbers').onchange();dialog.close()
  $('#levels').onclick();$('#nextPage').onclick();dialog.close()
  play(0,2);$('#back').onclick();assert.equal(values()[0],0)
  for(const i of solution)play(i,1)
@@ -109,6 +121,8 @@ for(let i=0;i<2;i++)vm.runInNewContext(mock+'\n'+src+`
 $('#prefs').onclick()
 assert.equal(document.body.dataset.theme,'grey')
 assert.equal(document.body.dataset.nap,expected)
+assert.equal($('#numbers').checked,false)
+assert(!cells[0].innerHTML.includes('<small>'))
 $('#animateCat').checked=false
 $('#animateCat').onchange()
 assert.equal(document.body.dataset.nap,'off')
@@ -351,7 +365,7 @@ if(level===428){
  assert(visited.includes(428))
 }
 if(level>500){
- assert.equal(new Set(indices.map(letter)).size,10)
+ assert(cells.some(cell=>cell.innerHTML.includes('<small>10</small>')))
  assert(logic.step([],solution).cost>38)
 }
 let reps=0
