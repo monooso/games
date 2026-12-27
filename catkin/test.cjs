@@ -89,11 +89,13 @@ const ctx={navigator:{},require,storage,performance,location:{hash:''},Option:cl
 vm.runInNewContext(mock+'\n'+src+`
 $('#levels').onclick()
 const btn=$('#continue')
-$('#joel').onclick()
+$('#master').onclick()
 assert.equal(btn.textContent,'Play level 501')
 assert($('#nextPage').disabled)
 assert(!$('#challenge').hidden)
-assert.equal(difficulty(501),'Joel mode')
+assert.equal(difficulty(500),'Expert')
+assert.equal(difficulty(501),'Master')
+assert.equal(difficulty(525),'Master')
 assert.equal(sizeOf(525),10)
 for(let i=0;i<21;i++){
  $('#pages').value=String(i);$('#pages').onchange()
