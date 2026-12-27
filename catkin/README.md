@@ -16,7 +16,7 @@ Place one cat in each row, column and outlined region. Cats cannot touch, even d
 
 The daily puzzle changes at midnight UTC. Share your time and hint count without revealing the solution. The 525 numbered levels award one star for finishing with hints and two without. Replays keep your best rating. Daily results are separate.
 
-**Joel mode** adds 25 expert puzzles on 10 × 10 boards. Open Levels → Joel mode or [play Level 501](https://catkin-daily-paws.well-isle-8075.chatgpt.site/#level-501). The usual rules apply. The 50-second challenge is optional and has no effect on stars.
+**Master** adds 25 puzzles beyond Expert on 10 × 10 boards. Open Levels → Master or [play Level 501](https://catkin-daily-paws.well-isle-8075.chatgpt.site/#level-501). The usual rules apply. The 50-second challenge is optional and has no effect on stars.
 
 Catkin follows your device’s light or dark setting, even while you play. To override it, open **Display settings → Appearance** and choose **Light** or **Dark**. Choose **Use device setting** to switch automatically again. Your choice is saved in this browser. All three palettes (Pastel, Paper and Greyscale) support both modes. You can turn off shading or region numbers in any palette. Hints still refer to numbered regions when **Region numbers** is off.
 
