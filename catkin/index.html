@@ -72,7 +72,8 @@ body[data-mode=dark] #board .cell[data-shade="3"]:not(.hinted){color:white}
 body[data-mode=dark] .cell.marked{box-shadow:inset 0 0 0 100px rgb(255 255 255 / 7%)}
 .cell .dot{position:absolute;width:18%;aspect-ratio:1;border-radius:50%;background:var(--dot,var(--ink));top:41%;left:41%;opacity:.75}
 body[data-theme=pastel] .cell .dot{opacity:.88}
-small{position:absolute;top:4%;left:8%;font:600 2.6cqw system-ui}
+.cell small{position:absolute;top:6%;left:8%;font:700 clamp(10px,2.95cqw,15px)/1 system-ui;font-variant-numeric:tabular-nums}
+#board[data-dense] small+svg.cat{top:31%;left:20%;width:60%;height:60%}
 #board .cell.hinted{background:var(--ink);color:var(--bg);box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 4px var(--bg);outline-color:var(--bg);z-index:1}
 #board .cell.hinted .dot{background:var(--bg)}
 .cell.hinted small{top:9%;left:11%}
@@ -353,8 +354,9 @@ const {regions,solution}=level?loadLevel():generate(Date.parse(day)/86400000)
 const $=s=>document.querySelector(s),dialog=$('dialog'),statusLine=$('#status')
 function read(k,defaultValue){try{return JSON.parse(localStorage.getItem(k))||defaultValue}catch{return defaultValue}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
-const prefs={appearance:'system',theme:'pastel',festive:false,autoMark:false,letters:true,clock:true,shade:true,animateCat:true,haptics:true}
+const prefs={appearance:'system',theme:'pastel',festive:false,autoMark:false,numbers:true,clock:true,shade:true,animateCat:true,haptics:true}
 const savedPrefs=read('catkin-options',{})
+prefs.numbers=savedPrefs?.letters??true
 for(const k in prefs)prefs[k]=savedPrefs?.[k]??prefs[k]
 // The original Dark option was the dark version of Paper.
 if(prefs.theme==='dark'){prefs.theme='paper';prefs.appearance='dark'}
@@ -447,7 +449,9 @@ function assignShades(map,width,gaps=tonalGaps){
 }
 const shades=assignShades(regions,size)
 const pastel=assignShades(regions,size,pastelGaps).map(t=>'ABCDE'[t])
-const letters=[...new Set(regions)],letter=i=>'ABCDEFGHIJ'[letters.indexOf(regions[i])]
+// Number regions in reading order, independently of the puzzle's internal IDs.
+const regionOrder=[...new Set(regions)]
+const regionIndex=regions.map(id=>regionOrder.indexOf(id))
 $('time').textContent=new Date(day).toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short'})
 const completed=read('catkin-solved',[]).map(numberOf)
 const visited=read('catkin-visited',[]).map(numberOf)
@@ -576,6 +580,7 @@ $('#levels').onclick=()=>{
  show(Math.floor(((level||resume||recent)-1)/25))
 }
 const cells=[],board=$('#board')
+if(size>=8)board.setAttribute('data-dense','')
 board.style.gridTemplateColumns=board.style.gridTemplateRows='repeat('+size+',1fr)'
 board.setAttribute('aria-label',level?'Level '+level:'Daily puzzle')
 let thin='',bold=''
@@ -674,14 +679,14 @@ function drawCell(i,v){
  const b=cells[i],type=automatic?'automatically marked':['empty','cat','marked'][v[i]]
  const shade=prefs.theme==='pastel'?pastel[i]:shades[i]
  b.setAttribute('data-shade',prefs.shade?shade:0)
- const label=prefs.letters?'<small>'+letter(i)+'</small>':''
+ const label=prefs.numbers?'<small>'+(regionIndex[i]+1)+'</small>':''
  const marked=v[i]===2||automatic
  const mark=v[i]===1?'<svg class="cat"><use href="#cat"/></svg>':marked?'<span class="dot"></span>':''
  b.innerHTML=label+mark
  b.classList.toggle('marked',marked)
  b.classList.toggle('hinted',i===hinted)
  if(i===hinted)b.innerHTML+='<svg aria-hidden="true" class="bulb"><use href="#hint"/></svg>'
- b.setAttribute('aria-label',(i===hinted?(v[i]?'Hint, cat placed. ':'Hint, cat removed. '):'')+'Row '+(row(i)+1)+', column '+(col(i)+1)+', region '+letter(i)+', '+type)
+ b.setAttribute('aria-label',(i===hinted?(v[i]?'Hint, cat placed. ':'Hint, cat removed. '):'')+'Row '+(row(i)+1)+', column '+(col(i)+1)+', region '+(regionIndex[i]+1)+', '+type)
  }
 function hintSummary(){return state.hints+' hint'+(state.hints===1?'':'s')}
 function render(msg=''){
@@ -753,9 +758,9 @@ $('#back').onclick=()=>{if(state.moves.pop()){hinted=-1;$('#reason').hidden=true
 function popup(title,html){tick();$('h2').textContent=title;$('#content').innerHTML=html;dialog.showModal()}
 $('#closeDialog').onclick=()=>dialog.close()
 dialog.onclose=()=>last=performance.now()
-$('#rules').onclick=()=>popup('How to play','<ol><li>Place exactly one cat in each row, column and bold outlined region. Matching letters belong to the same region.</li><li>Cats must never touch, even diagonally.</li><li>Tap any square once for a <b>dot</b>, twice for a <b>cat</b> and a third time to <b>clear</b> it. You can place cats anywhere while you work out the solution.</li><li>Drag from an empty square to mark empty squares. Drag from a mark or cat to clear both marks and cats along your path. Undo reverses the whole drag.</li><li>Turn on <b>Auto-mark</b> in Display settings to mark each cat’s row, column and region, plus squares touching it diagonally. Automatic dots stay while any cat blocks the square. You can still tap a dot to place a cat.</li></ol><p>Use the arrow keys to move, C for a cat and X to mark a square. Right-click also marks a square.</p><p>The timer starts on your first move. Compare fewer hints first, then faster times. A new puzzle arrives at midnight UTC. Choose Levels for '+order.length+' extra puzzles. A dot beside a level number means you’ve started it. Joel mode (501–525) uses the same rules on a 10 × 10 board. Each saves separately in this browser. Earn one star for solving a level with hints or two without. Replay to improve your rating. Tap the star total to see your progress. Starter puzzles always have a row, column or region with just one possible square. Later levels require looking ahead to see which choices would block another cat. Hints explain the move and ignore your pencil marks.</p>')
+$('#rules').onclick=()=>popup('How to play','<ol><li>Place exactly one cat in each row, column and bold outlined region. Squares with the same number belong to the same region.</li><li>Cats must never touch, even diagonally.</li><li>Tap any square once for a <b>dot</b>, twice for a <b>cat</b> and a third time to <b>clear</b> it. You can place cats anywhere while you work out the solution.</li><li>Drag from an empty square to mark empty squares. Drag from a mark or cat to clear both marks and cats along your path. Undo reverses the whole drag.</li><li>Turn on <b>Auto-mark</b> in Display settings to mark each cat’s row, column and region, plus squares touching it diagonally. Automatic dots stay while any cat blocks the square. You can still tap a dot to place a cat.</li></ol><p>Use the arrow keys to move, C for a cat and X to mark a square. Right-click also marks a square.</p><p>The timer starts on your first move. Compare fewer hints first, then faster times. A new puzzle arrives at midnight UTC. Choose Levels for '+order.length+' extra puzzles. A dot beside a level number means you’ve started it. Joel mode (501–525) uses the same rules on a 10 × 10 board. Each saves separately in this browser. Earn one star for solving a level with hints or two without. Replay to improve your rating. Tap the star total to see your progress. Starter puzzles always have a row, column or region with just one possible square. Later levels require looking ahead to see which choices would block another cat. Hints explain the move and ignore your pencil marks.</p>')
 $('#prefs').onclick=()=>{
- popup('Display settings','<label>Appearance<select id="appearance"><option value="system">Use device setting</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Palette<select id="theme"><option value="pastel">Pastel (default)</option><option value="paper">Paper</option><option value="grey">Greyscale</option></select></label>'+['Festive theme','Auto-mark','Region letters','Region shading','Show timer','Animate sleeping cat'].map((t,i)=>'<label>'+t+'<input type="checkbox" id="'+['festive','autoMark','letters','shade','clock','animateCat'][i]+'"></label>').join(''))
+ popup('Display settings','<label>Appearance<select id="appearance"><option value="system">Use device setting</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Palette<select id="theme"><option value="pastel">Pastel (default)</option><option value="paper">Paper</option><option value="grey">Greyscale</option></select></label>'+['Festive theme','Auto-mark','Region numbers','Region shading','Show timer','Animate sleeping cat'].map((t,i)=>'<label>'+t+'<input type="checkbox" id="'+['festive','autoMark','numbers','shade','clock','animateCat'][i]+'"></label>').join(''))
  if(supportsHaptics)$('#content').insertAdjacentHTML('beforeend','<label>Haptic feedback<input type="checkbox" id="haptics"></label>')
  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){$('#animateCat').disabled=true;$('#animateCat').parentElement.firstChild.textContent='Animation off (reduced motion)'}
  $('#content').insertAdjacentHTML('beforeend','<button id="appMenu"></button>')
@@ -763,13 +768,12 @@ $('#prefs').onclick=()=>{
  $('#appMenu').onclick=openInstall
  for(const k in prefs){const el=$('#'+k);if(!el||el.disabled)continue;const prop=(k==='theme'||k==='appearance')?'value':'checked';el[prop]=prefs[k];el.onchange=()=>{prefs[k]=el[prop];write('catkin-options',prefs);if(prop==='value'||k==='festive')applyAppearance();if(k==='haptics')vibrateForMove('tap');render()}}
 }
-function reasoning(size,regions){
+function reasoning(size,regions,regionIndex){
  const ids=Array.from({length:size*size},(_,i)=>i),r=i=>Math.floor(i/size),c=i=>i%size
- const letters=[...new Set(regions)]
  const pos=i=>'R'+(r(i)+1)+'C'+(c(i)+1)
  const groups=[]
- for(const [name,fn] of [['Region',i=>letters.indexOf(regions[i])],['Row',r],['Column',c]]){
- for(let k=0;k<size;k++)groups.push({name:name+' '+(name==='Region'?'ABCDEFGHIJ'[k]:k+1),all:ids.filter(i=>fn(i)===k)})
+ for(const [name,fn] of [['Region',i=>regionIndex[i]],['Row',r],['Column',c]]){
+ for(let k=0;k<size;k++)groups.push({name:name+' '+(k+1),all:ids.filter(i=>fn(i)===k)})
  }
  const clashes=(a,b)=>r(a)===r(b)||c(a)===c(b)||regions[a]===regions[b]||(Math.abs(r(a)-r(b))===1&&Math.abs(c(a)-c(b))===1)
  function choices(cats){
@@ -777,7 +781,7 @@ function reasoning(size,regions){
  }
  // Track blocked cells and available counts incrementally during lookahead.
  // Keep the same tie-break order as choices() so explanations remain stable.
- const memberships=ids.map(i=>[letters.indexOf(regions[i]),size+r(i),2*size+c(i)])
+ const memberships=ids.map(i=>[regionIndex[i],size+r(i),2*size+c(i)])
  const conflicts=ids.map(i=>ids.filter(j=>clashes(i,j)))
  const priority=groups.map((g,k)=>k).sort((a,b)=>groups[a].all.length-groups[b].all.length)
  function refute(cats){
@@ -836,7 +840,7 @@ function reasoning(size,regions){
  }
  return {step,refute,pos,choices,clashes}
 }
-const logic=reasoning(size,regions)
+const logic=reasoning(size,regions,regionIndex)
 function explanation(){
  const cats=indices.filter(i=>values()[i]===1)
  const correct=cats.filter(i=>solution.includes(i))
