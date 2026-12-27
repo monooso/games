@@ -118,7 +118,7 @@ textarea{width:100%;resize:none;margin:16px 0;line-height:1.5}
 #grid button[aria-current=true]{border:3px solid var(--ink)}
 #grid button.finished{background:var(--active);color:var(--bg)}
 #grid button.partial{border-bottom:4px solid var(--ink)}
-#joel{width:100%;margin-bottom:10px;background:var(--wash);color:var(--active)}
+#master{width:100%;margin-bottom:10px;background:var(--wash);color:var(--active)}
 #challenge{font-size:15px;color:var(--muted)}
 #pages{width:100%;font-size:16px}
 #continue{width:100%;margin-bottom:14px}
@@ -314,7 +314,7 @@ const starLimit=maxStars.toLocaleString('en-GB')
 const numberOf=id=>order.indexOf(id)+1
 const sizeOf=n=>5+Math.floor((order[n-1]-1)/100)
 function difficulty(n){
- return n<=71?'Starter':n<=260?'Easy':n<=366?'Steady':n<=462?'Tricky':n<=500?'Expert':'Joel mode'
+ return n<=71?'Starter':n<=260?'Easy':n<=366?'Steady':n<=462?'Tricky':n<=500?'Expert':'Master'
 }
 const id=Number(location.hash.match(/^#level-(\d+)$/)?.[1])
 const level=id>=1&&id<=bank.length?id:0
@@ -541,10 +541,10 @@ function nextLevel(start){
 $('#levels').onclick=()=>{
  const recent=level||numberOf(read('catkin-recent',order[0]))
  const resume=completed.includes(recent)?nextLevel(recent):recent
- popup('Choose a level','<p>'+completed.length+' of '+order.length+' solved · ★ '+total()+' / '+starLimit+'</p><button id="joel">Joel mode · 501–525 →</button><p id="challenge" hidden>Ten cats. One solution. Can you beat 50 seconds?</p><button class="primary" id="continue"></button><select id="pages" aria-label="Level range"></select><div id="grid"></div><div class="row"><button id="prevPage">‹ Previous</button><button id="nextPage">Next ›</button></div>')
+ popup('Choose a level','<p>'+completed.length+' of '+order.length+' solved · ★ '+total()+' / '+starLimit+'</p><button id="master">Master · 501–525 →</button><p id="challenge" hidden>Ten cats. One solution. Can you beat 50 seconds?</p><button class="primary" id="continue"></button><select id="pages" aria-label="Level range"></select><div id="grid"></div><div class="row"><button id="prevPage">‹ Previous</button><button id="nextPage">Next ›</button></div>')
  const pages=$('#pages')
- const joelPage=20
- $('#joel').onclick=()=>show(joelPage)
+ const masterPage=20
+ $('#master').onclick=()=>show(masterPage)
  for(let i=0;i<pageCount;i++){
  const start=difficulty(i*25+1),end=difficulty(i*25+25)
  const label=start===end?start:start+' / '+end
@@ -552,8 +552,8 @@ $('#levels').onclick=()=>{
  }
  function show(page){
  pages.value=page
- $('#joel').hidden=page===joelPage
- $('#challenge').hidden=page!==joelPage
+ $('#master').hidden=page===masterPage
+ $('#challenge').hidden=page!==masterPage
  const remaining=Array.from({length:25},(_,i)=>page*25+i+1).filter(n=>!completed.includes(n))
  const fresh=remaining.find(n=>!visited.includes(n))
  const target=fresh??remaining[0]
@@ -758,7 +758,7 @@ $('#back').onclick=()=>{if(state.moves.pop()){hinted=-1;$('#reason').hidden=true
 function popup(title,html){tick();$('h2').textContent=title;$('#content').innerHTML=html;dialog.showModal()}
 $('#closeDialog').onclick=()=>dialog.close()
 dialog.onclose=()=>last=performance.now()
-$('#rules').onclick=()=>popup('How to play','<ol><li>Place exactly one cat in each row, column and bold outlined region. Squares with the same number belong to the same region.</li><li>Cats must never touch, even diagonally.</li><li>Tap any square once for a <b>dot</b>, twice for a <b>cat</b> and a third time to <b>clear</b> it. You can place cats anywhere while you work out the solution.</li><li>Drag from an empty square to mark empty squares. Drag from a mark or cat to clear both marks and cats along your path. Undo reverses the whole drag.</li><li>Turn on <b>Auto-mark</b> in Display settings to mark each cat’s row, column and region, plus squares touching it diagonally. Automatic dots stay while any cat blocks the square. You can still tap a dot to place a cat.</li></ol><p>Use the arrow keys to move, C for a cat and X to mark a square. Right-click also marks a square.</p><p>The timer starts on your first move. Compare fewer hints first, then faster times. A new puzzle arrives at midnight UTC. Choose Levels for '+order.length+' extra puzzles. A dot beside a level number means you’ve started it. Joel mode (501–525) uses the same rules on a 10 × 10 board. Each saves separately in this browser. Earn one star for solving a level with hints or two without. Replay to improve your rating. Tap the star total to see your progress. Starter puzzles always have a row, column or region with just one possible square. Later levels require looking ahead to see which choices would block another cat. Hints explain the move and ignore your pencil marks.</p>')
+$('#rules').onclick=()=>popup('How to play','<ol><li>Place exactly one cat in each row, column and bold outlined region. Squares with the same number belong to the same region.</li><li>Cats must never touch, even diagonally.</li><li>Tap any square once for a <b>dot</b>, twice for a <b>cat</b> and a third time to <b>clear</b> it. You can place cats anywhere while you work out the solution.</li><li>Drag from an empty square to mark empty squares. Drag from a mark or cat to clear both marks and cats along your path. Undo reverses the whole drag.</li><li>Turn on <b>Auto-mark</b> in Display settings to mark each cat’s row, column and region, plus squares touching it diagonally. Automatic dots stay while any cat blocks the square. You can still tap a dot to place a cat.</li></ol><p>Use the arrow keys to move, C for a cat and X to mark a square. Right-click also marks a square.</p><p>The timer starts on your first move. Compare fewer hints first, then faster times. A new puzzle arrives at midnight UTC. Choose Levels for '+order.length+' extra puzzles. A dot beside a level number means you’ve started it. Master levels (501–525) use the same rules on a 10 × 10 board. Each saves separately in this browser. Earn one star for solving a level with hints or two without. Replay to improve your rating. Tap the star total to see your progress. Starter puzzles always have a row, column or region with just one possible square. Later levels require looking ahead to see which choices would block another cat. Hints explain the move and ignore your pencil marks.</p>')
 $('#prefs').onclick=()=>{
  popup('Display settings','<label>Appearance<select id="appearance"><option value="system">Use device setting</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Palette<select id="theme"><option value="pastel">Pastel (default)</option><option value="paper">Paper</option><option value="grey">Greyscale</option></select></label>'+['Festive theme','Auto-mark','Region numbers','Region shading','Show timer','Animate sleeping cat'].map((t,i)=>'<label>'+t+'<input type="checkbox" id="'+['festive','autoMark','numbers','shade','clock','animateCat'][i]+'"></label>').join(''))
  if(supportsHaptics)$('#content').insertAdjacentHTML('beforeend','<label>Haptic feedback<input type="checkbox" id="haptics"></label>')
