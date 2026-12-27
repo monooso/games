@@ -4,7 +4,7 @@
 
 ## How to play
 
-Place one cat in each row, column and outlined region. Cats cannot touch, even diagonally. Each region has a letter so you can solve the board without relying on colour.
+Place one cat in each row, column and outlined region. Cats cannot touch, even diagonally. Each region has a number so you can solve the board without relying on colour.
 
 - Tap a square to cycle through dot, cat and empty.
 - Drag from an empty square to add marks. Drag from a mark or cat to erase along the path. Undo reverses a whole stroke.
@@ -18,9 +18,9 @@ The daily puzzle changes at midnight UTC. Share your time and hint count without
 
 **Joel mode** adds 25 expert puzzles on 10 × 10 boards. Open Levels → Joel mode or [play Level 501](https://catkin-daily-paws.well-isle-8075.chatgpt.site/#level-501). The usual rules apply. The 50-second challenge is optional and has no effect on stars.
 
-Catkin follows your device’s light or dark setting, even while you play. To override it, open **Display settings → Appearance** and choose **Light** or **Dark**. Choose **Use device setting** to switch automatically again. Your choice is saved in this browser. All three palettes (Pastel, Paper and Greyscale) support both modes. You can turn off shading or letters in any palette.
+Catkin follows your device’s light or dark setting, even while you play. To override it, open **Display settings → Appearance** and choose **Light** or **Dark**. Choose **Use device setting** to switch automatically again. Your choice is saved in this browser. All three palettes (Pastel, Paper and Greyscale) support both modes. You can turn off shading or region numbers in any palette. Hints still refer to numbered regions when **Region numbers** is off.
 
-The default Pastel palette uses five colours. Regions sharing an edge always have different colours. The game spaces repeated colours apart. Separate regions can reuse a colour, so follow the thick outlines or letters to identify them. Marking a square leaves its region colour in place beneath the tint.
+The default Pastel palette uses five colours. Regions sharing an edge always have different colours. The game spaces repeated colours apart. Separate regions can reuse a colour, so follow the thick outlines or numbers to identify them. Marking a square leaves its region colour in place beneath the tint.
 
 Turn on **Display settings → Festive theme** for fairy lights, snow, fir trees and a Santa hat for the sleeping cat. It works with every palette in light and dark mode. It starts off and the browser remembers your choice.
 
