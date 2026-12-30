@@ -74,7 +74,7 @@ function inputs(){
  view.onpointermove=e=>{
   if(e.pointerId!=drag?.id)return;
   let b=e.pointerType=='touch'?.005:.004;
-  yaw+=(e.clientX-drag.x)*b;pitch=clamp(pitch-(e.clientY-drag.y)*b,-1.27,1.36);
+  yaw-=(e.clientX-drag.x)*b;pitch=clamp(pitch-(e.clientY-drag.y)*b,-1.27,1.36);
   drag.x=e.clientX;drag.y=e.clientY;dirty=true
  };
  view.onlostpointercapture=()=>drag=null;
@@ -96,7 +96,7 @@ function frame(t){
  if(turn){yaw+=turn*dt*1.62;dirty=true}
  let u=k('w')-k('s')+k('arrowup')-k('arrowdown')+ay,v=k('d')-k('a')+ax;
  if(u||v){
-  let speed=dt*(k('shift')?3.65:1.82)/max(1,hypot(u,v)),dx=(sin(yaw)*u+cos(yaw)*v)*speed,dz=(sin(yaw)*v-cos(yaw)*u)*speed;
+  let speed=dt*(k('shift')?3.65:3.0)/max(1,hypot(u,v)),dx=(sin(yaw)*u+cos(yaw)*v)*speed,dz=(sin(yaw)*v-cos(yaw)*u)*speed;
   let n=Math.ceil(hypot(dx,dz)/.095),x0=x,z0=z;
   for(let i=0;i<n;i++){if(town.allowed(x+dx/n,z))x+=dx/n;if(town.allowed(x,z+dz/n))z+=dz/n}
   step+=hypot(x0-x,z0-z)*5.1;dirty=true;
