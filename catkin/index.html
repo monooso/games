@@ -345,7 +345,10 @@ function generate(seed){
  if(matches===1)return {regions,solution}
  }
 }
-const day=new Date().toISOString().slice(0,10),key=level?'catkin-level-'+order[level-1]:'catkin1-'+day
+const todayUTC=()=>new Date().toISOString().slice(0,10)
+const linkedDay=location.hash.match(/^#daily-(\d{4}-\d{2}-\d{2})$/)?.[1]
+const day=linkedDay&&Number.isFinite(Date.parse(linkedDay))&&new Date(linkedDay).toISOString().startsWith(linkedDay)?linkedDay:todayUTC()
+const key=level?'catkin-level-'+order[level-1]:'catkin1-'+day
 function loadLevel(){
  const [map,answer]=bank[order[level-1]-1].split(':')
  return {regions:Array.from(map,Number),solution:Array.from(answer,(c,r)=>r*size+Number(c))}
@@ -517,13 +520,14 @@ $('#progress').onclick=()=>{
 updateScore()
 function go(n){
  const hash=n?'#level-'+n:'#daily'
- if(level===n){dialog.close();return}
+ if(level===n&&(n||day===todayUTC())){dialog.close();return}
+ if(location.hash===hash){location.reload();return}
  tick()
  location.hash=hash
 }
 window.addEventListener('hashchange',()=>location.reload())
 $('#daily').onclick=()=>go(0)
-$('#daily').setAttribute('aria-pressed',!level)
+$('#daily').setAttribute('aria-pressed',!level&&day===todayUTC())
 $('#levels').setAttribute('aria-pressed',!!level)
 if(level){
  write('catkin-recent',order[level-1])
@@ -908,12 +912,13 @@ $('#clue').onclick=()=>{
  $('#reason').scrollIntoView?.({block:'nearest'})
  }}
 function result(){
- const score='Catkin · '+(level?'Level '+level:day)+'\n'+size+'/'+size+' cats · '+clock()+' · '+hintSummary()+'\n'+(level?symbols[starsFor(state)]+' · '+difficulty(level):'🐾 '.repeat(size).trim())
+ const puzzleLink='https://catkin-daily-paws.well-isle-8075.chatgpt.site/#'+(level?'level-'+level:'daily-'+day)
+ const score='Catkin · '+(level?'Level '+level:day)+'\n'+size+'/'+size+' cats · '+clock()+' · '+hintSummary()+'\n'+(level?symbols[starsFor(state)]+' · '+difficulty(level):'🐾 '.repeat(size).trim())+'\n'+puzzleLink
  const next=nextLevel(level)
  const playOn=(level?action('again','replay',best(level)===1?'Replay for a second star':'Replay level'):'')+
   (next?action('nextResult','next','Play level '+next):'')
  popup('All '+size+' found!',(level?'<div id="starResult">'+symbols[starsFor(state)]+' This attempt · '+symbols[best(level)]+' Best</div>':'')+
-  '<textarea aria-label="Result" readonly rows="3"></textarea>'+
+  '<textarea aria-label="Result" readonly rows="5"></textarea>'+
   '<div class="tools">'+action('copy','copy','Copy result')+action('share','share','Share…')+'</div>'+
   (playOn?'<div class="tools">'+playOn+'</div>':'')+'<p role="status" id="notice"></p>')
  if(next)$('#nextResult').onclick=()=>go(next)
@@ -1006,7 +1011,7 @@ function openInstall(){
    const file=new Blob([JSON.stringify(backup())],{type:'application/json'})
    const link=document.createElement('a')
    link.href=URL.createObjectURL(file)
-   link.download='Catkin-'+day+'.json'
+   link.download='Catkin-'+todayUTC()+'.json'
    link.click()
    setTimeout(()=>URL.revokeObjectURL(link.href),60000)
   }catch{$('#backupStatus').textContent='Could not save progress. Check browser storage permissions.'}
