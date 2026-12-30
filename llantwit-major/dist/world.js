@@ -1,3 +1,4 @@
+import {buildCourt} from './court.js';
 import {plotter,lettering} from './vector.js';
 import * as T from './three.js';
 export async function createTown(scene){
@@ -90,7 +91,7 @@ export async function createTown(scene){
  for(let p of data.kerb){
   for(let i=1;i<p.length;i++){
    let [x,z]=p[i-1],[X,Z]=p[i];
-   if(x==X&&(x==-121||x==64)||z==Z&&(z==-62||z==89))continue;
+   if(x==X&&(x==-121||x==72)||z==Z&&(z==-62||z==139))continue;
    let n=Math.ceil(hypot(X-x,Z-z));
    for(let j=0;j<n;j++){
     function edge(t,b){let u=x+(X-x)*t/n,v=z+(Z-z)*t/n;return [u,h(u,v)+b,v]}
@@ -361,12 +362,12 @@ export async function createTown(scene){
  }
  for(let p of [[[-91,1],[-86,9],[-81,18],[-76,17],[-67,15],[-52,11],[-42,8],[-30,3],[-19,-1]],[[-89,25],[-68,21],[-48,16],[-35,12]],[[-23,-16],[-26,-21],[-33,-32],[-37,-41],[-42,-49]],[[-43,-38],[-48,-43]],[[-22.7,-15.4],[-21,-22],[-10,-26]],[[3,-9],[10,-11],[16,-14],[19,-15]]])wall(p,1.27);
 
- const specials=new Set([639195507,638603813,639195510,639342965,639207138,639326551,639326553,639326554]);
+ const specials=new Set([639195504,639195507,638603813,639195510,639342965,639207138,639326551,639326553,639326554]);
  function generic([id,name,path,top]){
    if(id<0||specials.has(id))return;
    let p=path.slice(0,-1),N=p.length;if(N<3)return;
    let x=p.reduce((s,t)=>s+t[0],0)/N,z=p.reduce((s,t)=>s+t[1],0)/N,y=h(x,z);
-   let near=id==639195504||id==639195505||x<65&&x>-116&&z>-63&&z<36;
+   let near=id==639195505||x<65&&x>-116&&z>-63&&z<36;
    let maxlen=0,a=0,area=0;
    for(let i=0;i<N;i++){
     let [u,v]=p[i],[X,Z]=p[(i+1)%N],l=hypot(X-u,Z-v);
@@ -379,7 +380,6 @@ export async function createTown(scene){
    let d=([u,v])=>(v-z)*cos(a)-(u-x)*sin(a),us=([u,v])=>(u-x)*cos(a)+(v-z)*sin(a);
    let l=min(...p.map(d)),r=max(...p.map(d)),mid=(r+l)/2,high=clamp(top-y,3.1,10.5),rise=min(2.53,high*.32,(r-l)*.315),eave=high-rise+y;
    if(keys){eave=9.31;rise=2.18}
-   if(id==639195504){a=-.331;l=min(...p.map(d));r=max(...p.map(d));mid=(r+l)/2;eave=7.81;rise=3.69}
    const roofHeight=v=>eave+rise*(1-abs(d(v)-mid)/((r-l)*.5));
    const corners=[];
    for(let j=0;j<N;j++){
@@ -449,13 +449,12 @@ export async function createTown(scene){
        if(near){
         if(doors&&i==floor(n/2)&&W>4.3)door(f,b);
         else windows(f,b,f.base(b)+1.49,1.37,1.36,3,3);
-        if(id==639195504)windows(f,b,e-3.78,1.15,1.39,2,2);
         if(e-f.base(b)>4.1)windows(f,b,e-.99,1.15,1.27,3,3)
        }else for(let m of [1.4,e-1.18])f.box(b,m,.044,1.17,1.28,.082)
      }
      if(near)f.post(.16,-.52,.114,.061,max(e+.5,1.2))
    }
-   if(maxlen>6&&near&&!keys&&id!=639195504){
+   if(maxlen>6&&near&&!keys){
     let toppt=corners.filter(v=>abs(d(v)-mid)<.02)[0];if(toppt)chimney(F(...toppt,a),0,0,high-.38,.91,2)
    }
  }
@@ -701,6 +700,8 @@ export async function createTown(scene){
    let f=way.sub(0,0,[-.08,1.21,3.09][i]);f.box( .67,2.92-i*.26,0,1.34,.228,.066);
    for(let d of [0,P])label(f.sub(.67,0,d),0,2.92-i*.26,.036,1.32,.22,n)
  }
+
+ buildCourt({F,wall,gable,windows,door,line,path,triangle,panel,row,parked,stripe,tree});
 
  function inside(x,z,p){
   let hit=false;

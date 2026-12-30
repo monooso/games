@@ -45,7 +45,7 @@ a,.chip b{color:var(--cold)}
 hr{margin:20px 0;border:0;border-top:1px solid var(--rule)}
 footer{font-size:12px;margin-top:16px}
 #routes{width:min(94vw,800px)}
-#plan{width:100%;display:block;margin-top:18px;cursor:pointer}
+#plan{width:100%;max-width:68dvh;display:block;margin:18px auto 0;cursor:pointer}
 #routes p{font:13px var(--mono);text-transform:uppercase;letter-spacing:.07em}
 #dest{display:flex;gap:8px;flex-wrap:wrap}
 .chip{font-size:13px;min-height:43px;padding:9px 12px;letter-spacing:.015em}
@@ -71,6 +71,7 @@ footer{font-size:12px;margin-top:16px}
  .close{right:12px;top:12px}
 }
 @media(max-width:420px){#full{display:none}}
+@media(max-width:600px){#dest{display:grid;grid-template-columns:1fr 1fr}#dest .chip{padding:6px;letter-spacing:0;line-height:1.25}}
 @media(max-height:500px){#joy{width:96px;height:96px;bottom:16px}#edge{bottom:26px}#plan{max-width:52vw;margin-inline:auto}}
 </style></head>
 <body>
@@ -86,12 +87,12 @@ footer{font-size:12px;margin-top:16px}
 <div id="tips"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> Walk <i></i><svg viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="6.5"/><path d="M12 6v4"/></svg> Drag to look <i></i><kbd>R</kbd> Return to start</div>
 <div id="edge">Edge of the walk</div><div id="joy"><div id="stick"></div></div><div id="touch">Swipe to look</div>
 </div>
-<dialog id="routes"><button class="close" aria-label="Close map">✕</button><small>Llanilltud Fawr</small><h2>Town centre</h2><canvas id="plan" width="1520" height="950"></canvas><p>Choose a starting point</p><div id="dest"></div><footer>Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · North is up</footer></dialog>
+<dialog id="routes"><button class="close" aria-label="Close map">✕</button><small>Llanilltud Fawr</small><h2>Town centre</h2><canvas id="plan" width="1520" height="1260"></canvas><p>Choose a starting point</p><div id="dest"></div><footer>Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · North is up</footer></dialog>
 <dialog id="help"><button class="close" aria-label="Close help">✕</button><small>Llantwit Major</small><h2>Walking the town</h2>
 <p>Follow Church Street downhill from the memorial. Turn left before the churchyard, then left again onto Burial Lane to come back past the Town Hall.</p>
 <div><kbd>W A S D</kbd> Walk &nbsp; <kbd>Shift</kbd> Walk briskly<br>Drag to look, or use the arrow keys to walk and turn.<br><kbd>M</kbd> Map &nbsp; <kbd>R</kbd> Start again &nbsp; <kbd>H</kbd> Hide controls<br>On a touchscreen, use the left pad to walk and swipe elsewhere to look.</div>
 <hr><small>About this reconstruction</small>
-<p>This walk focuses on The Square, the Town Hall car park and the top of Colhugh Street. Roof heights and slopes use the 2022 survey. Building outlines use mapped footprints. Windows, signs, trees and street furniture are simplified. The clock is decorative.</p>
+<p>This walk focuses on The Square, the Town Hall car park and Colhugh Street down to St Illtyd’s Court. Roof heights and slopes use the 2022 survey. Building outlines use mapped footprints. Windows, signs, trees and street furniture are simplified. The Court’s private drive is open in this model. The clock is decorative.</p>
 <footer>Street and building data © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap contributors</a> (ODbL) · <a href="town.json" download>Local map data</a><br>Contains <a href="https://datamap.gov.wales/maps/lidar-viewer/" target="_blank">Welsh Government LiDAR</a> data, tile SS9668, 13 January 2022, © Crown copyright, <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank">Open Government Licence v3.0</a>.<br>Architectural references from <a href="https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=13278&lang=en" target="_blank">Cadw</a>, the <a href="https://www.valeofglamorgan.gov.uk/Documents/_Committee%20Reports/Cabinet/2025/25-05-01/Asset-Transfers-Llantwit-Major-TC.pdf#page=10" target="_blank">Town Hall car park plan</a> and the <a href="https://www.valeofglamorgan.gov.uk/Documents/Living/Planning/Conservation/Appraisals/Llantwit_Major_CA_AMP_2010.pdf" target="_blank">Vale of Glamorgan conservation appraisal</a>. <a href="three-LICENSE.txt" target="_blank">Three.js</a>.</footer></dialog>
 <div id="load"><small>Llanilltud Fawr</small><h2>Llantwit Major</h2><b id="status">Drawing the streets…</b></div>
 <script type="module" src="walk.js"></script>
