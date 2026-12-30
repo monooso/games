@@ -45,14 +45,14 @@ void trace(V p,V d,V inv,int node,float& dist){
  }
 }
 int main(){
- ifstream in("mesh.bin",ios::binary);int n;
+ ifstream in("mesh.bin",ios::binary);int n,terrainTriangles;in.read((char*)&terrainTriangles,4);
  while(in.read((char*)&n,4)){
   float boost;in.read((char*)&boost,4);string name(20,' ');in.read(name.data(),20);name.resize(name.find(' '));
   vector<V> pos(n);in.read((char*)pos.data(),n*12);in.seekg(n*20,ios::cur);
-  bool terrain=tris.size()<83200, skip=name.substr(0,4)=="sign"||name=="leaf";
+  bool terrain=tris.size()<terrainTriangles, skip=name.substr(0,4)=="sign"||name=="leaf";
   for(int i=0;i<n;i+=3){
    V a=pos[i],b=pos[i+1],c=pos[i+2],m=(a+b+c)*(1.f/3);
-   if(!skip&&m.x>-181&&m.x<69&&abs(m.z)<74)order.push_back(tris.size());
+   if(!skip&&m.x>-181&&m.x<69&&m.z>-74&&m.z<96)order.push_back(tris.size());
    tris.push_back({a,b,c,m,terrain,skip,name=="slate"});
   }
  }
@@ -60,7 +60,7 @@ int main(){
  vector<unsigned char> vals(tris.size()*3,255);
  #pragma omp parallel for schedule(dynamic,128)
  for(int i=0;i<(int)tris.size();i++){
-  auto t=tris[i];if(t.skip||t.mid.x<-172||t.mid.x>60||abs(t.mid.z)>65)continue;
+  auto t=tris[i];if(t.skip||t.mid.x<-172||t.mid.x>60||t.mid.z<-65||t.mid.z>89)continue;
   V n=(t.b-t.a).cross(t.c-t.a).norm();if(!isfinite(n.x))continue;
   if((t.terrain||t.roof)&&n.y<0)n=n*-1;
   V tangent=n.cross(abs(n.y)<.91?V{0,1,0}:V{1,0,0}).norm(),B=n.cross(tangent);

@@ -11,11 +11,21 @@ def polygons(v):return [a for a in s.get_parts(v) if a.geom_type=='Polygon' and 
 def arr(p):return np.round(np.array(p.coords),3).tolist()
 def outlines(p):return [arr(r) for g in polygons(p) for r in [g.exterior,*g.interiors]]
 bld=[];houses=[];roads=[];walk=[];lines=[];paths=[];access=[]
-core=s.box(-163,-53,43,27)
+core=s.box(-163,-53,43,27).union(s.box(25,-40,54,42)).union(s.box(-34,21,22,81))
+# Keep the long side lane and the car park separate except at their shared entrance.
+apron=P([(-18.7,13.2),(.8,6.6),(4.6,5),(9,-2),(16,-6),(23,-3),(18,-.3),(12,2),(8,7),(6.5,16),(4.8,21),(-9,27.8),(-15,23.4)])
+# Two missing footprints, local IDs. The western ridge is visible in the surface survey.
+for i,n,p,top in [(-1,'Public toilets',[(2,17.5),(6.5,16.3),(9,25.7),(4.5,26.9)],4.55),
+                  (-2,'',[(-11.6,27.1),(-5.1,32.2),(-17.3,47.75),(-23.8,42.65)],9.22)]:
+ poly=P(p)
+ bld.append(poly)
+ houses.append([i,n,arr(poly.exterior),top])
 for i,t,p in ways:
  if not bounds.intersects(L(p)):continue
  if i==31544884:yard=P(p)
- if i==386879946:car=P(p)
+ if i==386879946:
+  car=P([(-11.31,27.11),(-3.86,20.18),(1.04,17.51),(4.04,26.96),(10.85,24.72),(20.35,61.48),(3.52,68.56),(-26.15,78.25),(-23.1,48.1),(-16.56,52.87),(-15.73,49.68),(-3.92,33.89)])
+  continue
  if 'building' in t:
   poly=P(p).buffer(0)
   bld.append(poly)
@@ -32,24 +42,37 @@ for i,t,p in ways:
    if i!=1167850845:paths.append(L(p).buffer(.84))
    if i==31766710:access.append(L(p).buffer(1.4))
    continue
-  w={23679030:2.47,310381660:2.71,23679024:2.69,23679079:2.47,658313882:1.62,31544850:1.76,31544857:1.83,31258178:2.3,31766467:1.93}.get(i,{'tertiary':2.95,'service':1.65,'residential':2.5}.get(h,2.1))
+  if i in (31544836,852415559):continue
+  if i==4597019:
+   # Offset the carriageway on the narrow section to clear Island House.
+   p=[(34.69,-19.56),(35.34,-15.91),(39.19,-1.79),(40.85,7.92),(41.99,12.26),(41.89,17.79),*p[6:]]
+  w={4597019:2.28,1246721649:2.36,1246721648:2.51,23679030:2.47,310381660:2.71,23679024:2.69,23679079:2.47,658313882:1.62,31544850:1.76,31544857:1.83,31258178:1.48,31766467:1.72}.get(i,{'tertiary':2.95,'service':1.65,'residential':2.5}.get(h,2.1))
   rd=L(p).buffer(w,quad_segs=4)
+  if i==31258178:rd=rd.union(L(p[:7]).buffer(2.25))
+  if i==31766467:rd=rd.union(L(p[:4]).buffer(2.32))
   roads.append(rd)
   if i in [23679030,310381660,23679024,23679079,658313882,31544850,31544857,31258178,31766467,1246721648,1246721649,31545572,1234964226,4597019,31718024,31542709]:
    walk.append(rd)
    lines.append([t.get('name',''),p,w])
 blocks=s.union_all(bld)
+# Paved splays by the back of Island House and the mouth of Colhugh.
+island=P([(17,-8),(29,-15),(34,-18),(36,-14),(32,-11),(27,-6),(27,1),(31,6),(37,5),(39,10),(33,11),(30,9),(22,1)])
+roads.extend([apron,car,island])
+
 patio=P([(-22.78,-15.56),(-21,-13),(-19,-11.6),(-16,-10.48),(-15,-16),(-6,-16),(-9,-24),(-18,-26),(-26,-22)])
 extra=P([(-55,-12),(-49,-38),(-39,-39),(-26,-14),(-26,-10)])
 roads+= [P([(-30,-13),(-24,-11),(-15,-8),(-9,-7.6),(-10,-3.7),(-19,-5.9),(-29,-8.1)]),P([(-49,-13),(-51,-14),(-54,-13.5),(-54,-10),(-49,-10)])]
 road=s.union_all(roads).buffer(1.15,quad_segs=4).buffer(-1.15,quad_segs=4).intersection(bounds)
 road=s.simplify(road,.042)
 pave=s.union_all([road.buffer(1.33),extra,road.buffer(2.6).intersection(s.box(-91,-13,-37,2)),P([(-51,-40),(-36,-40),(-25,-12),(-52,-11)]),s.box(-68,-14,-55,-9),s.box(-26,-13,-10,-9)]).difference(road)
+lane=L([(-13,25),(-19,32),(-26,43),(-28,50),(-31,80)])
+pave=pave.difference(car.buffer(1.7)).difference(lane.buffer(3.6))
 curb=road.buffer(.17).difference(road)
-walk=s.union_all(walk).buffer(1.98).union(extra).union(patio).union(yard.buffer(-.28)).union(s.union_all(access)).union(car).intersection(core)
-walk=walk.difference(blocks.buffer(.24))
+curb=curb.difference(lane.buffer(3.6))
+walk=s.union_all(walk).buffer(1.98).union(extra).union(patio).union(yard.buffer(-.28)).union(s.union_all(access)).union(car).union(apron).union(island).intersection(core)
+walk=walk.difference(blocks.buffer(.24)).difference(lane.buffer(3.9).difference(lane.buffer(1.24)).difference(car).intersection(s.box(-36,30,-10,85)))
 out='../../dist/'
-data={'houses':houses,'lines':lines,'walk':outlines(walk),'kerb':outlines(road.intersection(s.box(-121,-62,59,37))),'yard':arr(yard.exterior),'car':arr(car.exterior)}
+data={'houses':houses,'lines':lines,'walk':outlines(walk),'kerb':outlines(road.intersection(s.box(-121,-62,64,89))),'yard':arr(yard.exterior),'car':arr(car.exterior),'apron':arr(apron.exterior),'island':arr(island.exterior)}
 # Terrain sampling in local metres, heights relative to 43 m OD.
 np.round((G-43)*1000).astype('<i2').tofile(out+'heights.bin')
 data['trees']=[]
@@ -70,7 +93,7 @@ def mesh(name,g,size):
  a=s.get_coordinates(tris).reshape(-1,4,2)[:,:3,:]
  geo[name]=np.round(a.reshape(-1,2)*100).astype('<i2')
 mesh('grass',bounds.difference(road.buffer(.3)).difference(pave.buffer(-.05)).difference(car.buffer(-.12)).difference(patio.buffer(-.1)),3.5)
-mesh('road',road.union(car),1.48)
+mesh('road',road,1.48)
 mesh('walk',pave.difference(curb).difference(patio).difference(car).difference(extra),1.55)
 mesh('brick',extra.difference(road.buffer(.17)),1.25)
 mesh('kerb',curb,1.05)
@@ -78,7 +101,7 @@ mesh('cobble',patio,1.1)
 mesh('path',s.union_all(paths).difference(road),1.4)
 # Screened double yellow lines along the historic streets
 paint=s.union_all([road.buffer(-r).difference(road.buffer(-r-.077)) for r in [.115,.276]])
-mesh('paint',paint.intersection(s.box(-113,-44,54,11)).difference(s.box(-110,2,-10,12)),.82)
+mesh('paint',paint.intersection(s.box(-113,-44,54,42)).difference(s.box(-110,2,7,43)).difference(s.box(5,6,22,43)).difference(island.buffer(.2).intersection(s.box(23,-14,36,11))),.82)
 data['counts']={k:len(v) for k,v in geo.items()}
 print(data['counts'])
 np.concatenate(list(geo.values())).tofile(out+'ground.bin')

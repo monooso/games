@@ -3,7 +3,7 @@ import {createTown} from './world.js';
 const $=s=>document.getElementById(s),view=$('view'),plan=$('plan'),routes=$('routes'),help=$('help');
 const {cos,sin,abs,hypot,PI,min,max,atan2}=Math,clamp=(x,a,b)=>min(b,max(a,x));
 const mobile=matchMedia('(pointer:coarse)').matches;
-const points=[['The Square',-26.8,-10.88,-45,-24.75,.046],['Town Hall',14,-9,0,2,.18],['Old Swan Inn',-13.75,-5.71,-4,-10,.19],['Church Street',-63,-8,-93,-6.5,.05],['St Illtud’s',-110,14,-128,6,.24]];
+const points=[['The Square',-26.8,-10.88,-45,-24.75,.046],['Town Hall',14,-9,0,2,.18],['Old Swan Inn',-13.75,-5.71,-4,-10,.19],['Church Street',-63,-8,-93,-6.5,.05],['St Illtud’s',-110,14,-128,6,.24],['Town Hall car park',1,30,-2,54,.01],['Colhugh Street',34.9,-18.55,39.6,2,.083]];
 let x,z,yaw,pitch,town,y=0,drag=null,joy=null,ax=0,ay=0,move=0,step=0,edgeTimer,dirty=true;
 let renderer,clock=performance.now(),sun,scene,cam,shadowX=-33,shadowZ=-7;
 const keys=new Set();
@@ -18,7 +18,8 @@ function resize(){
  renderer.setSize(innerWidth,innerHeight,false);dirty=true
 }
 function location(){
- const name=x<-99&&z>-6?'St Illtud’s':x<-94&&z<-8?'College Street':x<-87&&z>0&&z<18?'Churchyard':z>17&&x<-10||z>-.32*x-4.4&&x<-11&&x>-88?'Burial Lane':x<-53?'Church Street':z<-32&&x<0?'Wine Street':z>6?'Town Hall':x>9&&x<14.6&&z<6?'Town Hall':x>14&&z<-5?'East Street':x>23?'Colhugh Street':'The Square';
+ const name=x>32&&z>-19.4?'Colhugh Street':z>17&&x<22&&x>-32&&z>13-.85*x&&x>Math.max(-26,-5-(z-19)*.83)?'Town Hall car park':
+ x>14&&z<-5?'East Street':x<-99&&z>-6?'St Illtud’s':x<-94&&z<-8?'College Street':x<-87&&z>0&&z<18?'Churchyard':z>17&&x<-10||z>-.32*x-4.4&&x<-11&&x>-88?'Burial Lane':x<-53?'Church Street':z<-32&&x<0?'Wine Street':z>6?'Town Hall':x>9&&x<14.6&&z<6?'Town Hall':x>14?'East Street':'The Square';
  if($('here').textContent!=name)$('here').textContent=name;
  let c=$('compass').getContext('2d');c.clearRect(0,0,480,96);c.font='600 23px system-ui';c.textAlign='center';c.fillStyle='white';
  const deg=(yaw*180/PI%360+360)%360;
@@ -29,17 +30,19 @@ function location(){
  }
  c.globalAlpha=1;c.fillStyle='#ffda93';c.beginPath();c.moveTo(240,54);c.lineTo(232,69);c.lineTo(248,69);c.fill()
 }
+const mapX=x=>(x+166)*6.65,mapY=z=>(z+56)*6.65;
 function showMap(){
  if(routes.open){routes.close();return}
  clear();help.close();routes.showModal();
- let c=plan.getContext('2d');c.fillStyle='#273d3c';c.fillRect(0,0,1520,700);
- let X=x=>(x+166)*7.34,Y=z=>(z+56)*7.34;
+ let c=plan.getContext('2d');c.fillStyle='#273d3c';c.fillRect(0,0,plan.width,plan.height);
+ let X=mapX,Y=mapY;
  function path(p,fill,stroke,w){c.beginPath();for(let [x,z] of p)c.lineTo(X(x),Y(z));if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}}
  c.lineJoin=c.lineCap='round';path(town.data.yard,'#375649');
+ for(let area of ['car','apron','island'])path(town.data[area],'#849690');
  for(let p of town.data.lines)path(p[1],null,'#99a7a0',p[2]*13);
  for(let b of town.data.houses)path(b[2],'#506966','#738884',1.5);
  c.textAlign='center';c.font='25px system-ui';c.fillStyle='#f0eee5';
- for(let [n,u,v] of [['Church Street',-73,-15],['Burial Lane',-51,25],['Town Hall',-7,15],['The Square',-30,-24],['Wine Street',-50,-44],['St Illtud’s',-128,26],['East Street',19,-25]]){c.fillText(n,X(u),Y(v))}
+ for(let [n,u,v] of [['Church Street',-73,-15],['Burial Lane',-51,25],['Town Hall',-7,15],['The Square',-30,-24],['Wine Street',-50,-44],['St Illtud’s',-128,26],['East Street',16,-27],['Colhugh Street',40,33],['Car park',-6,54]]){c.fillText(n,X(u),Y(v))}
  for(let [i,[n,u,v]] of points.entries()){
   c.beginPath();c.arc(X(u),Y(v),20,0,PI*2);c.fillStyle='#f8cd8a';c.fill();c.fillStyle='#162626';c.font='bold 24px system-ui';c.fillText(i+1,X(u),Y(v)+8)
  }
@@ -55,7 +58,7 @@ function inputs(){
  for(let [i,p] of points.entries()){
    let b=document.createElement('button');b.className='chip';b.innerHTML='<b>'+(i+1)+'</b> '+p[0];b.onclick=()=>jump(i);$('dest').append(b)
  }
- plan.onclick=e=>{let r=plan.getBoundingClientRect();for(let [i,[n,u,v]] of points.entries())if(hypot((u+166)*7.34-(e.clientX-r.x)*1520/r.width,(v+56)*7.34-(e.clientY-r.y)*700/r.height)<47)jump(i)};
+ plan.onclick=e=>{let r=plan.getBoundingClientRect();for(let [i,[n,u,v]] of points.entries())if(hypot(mapX(u)-(e.clientX-r.x)*plan.width/r.width,mapY(v)-(e.clientY-r.y)*plan.height/r.height)<47)jump(i)};
  window.onkeydown=e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   let k=e.key.toLowerCase();
@@ -100,7 +103,7 @@ function frame(t){
   let n=Math.ceil(hypot(dx,dz)/.095),x0=x,z0=z;
   for(let i=0;i<n;i++){if(town.allowed(x+dx/n,z))x+=dx/n;if(town.allowed(x,z+dz/n))z+=dz/n}
   step+=hypot(x0-x,z0-z)*5.1;dirty=true;
-  if(x==x0&&z==z0&&(x<-161.8||x>41.6||z<-51.6||z>25.8)){
+  if(x==x0&&z==z0&&(x<-161.8||x>52.6||z<-51.6||z>40.8&&x>33||z>79.6||z>25.8&&x<-34||x>42&&z<-38.6)){
    $('edge').style.opacity=1;clearTimeout(edgeTimer);edgeTimer=setTimeout(()=>$('edge').style.opacity=0,1400)
   }
  }
