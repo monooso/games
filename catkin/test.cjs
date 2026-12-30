@@ -77,6 +77,7 @@ for(const n of [0,1,100,101,200,201,300,301,400,401,500,501,525]){
  play(0,2);$('#back').onclick();assert.equal(values()[0],0)
  for(const i of solution)play(i,1)
  assert(state.done);assert($('textarea').value.includes(level?'Level '+level:day))
+ assert($('textarea').value.endsWith('\\nhttps://catkin-daily-paws.well-isle-8075.chatgpt.site/#'+(level?'level-'+level:'daily-'+day)))
  $('#nextResult').onclick();assert(location.hash.startsWith('#level-'))`)
  vm.runInNewContext(mock+'\n'+src+'\nassert(state.done);assert.equal(level,'+n+')',{...ctx,location:{hash:n?'#level-'+n:''}})
 }
@@ -672,3 +673,32 @@ async function testOffline(){
  console.log('Manifest, icons, simulated offline launch and cache update passed')
 }
 testOffline().catch(error=>{console.error(error);process.exitCode=1})
+
+{
+ const base='https://catkin-daily-paws.well-isle-8075.chatgpt.site/'
+ for(const hash of ['#level-501','#daily-2024-02-29','#daily-2025-02-29','#daily-2025-13-01']){
+  const location={hash,protocol:'file:'}
+  let shared,copied
+  const navigator={share:data=>{shared=data.text},clipboard:{writeText:text=>{copied=text}}}
+  const ctx={location,require,performance,storage:{},navigator}
+  const {day,key,regions,today}=vm.runInNewContext(mock+'\n'+src+`
+   for(const i of solution)play(i,1)
+   $('#share').onclick();$('#copy').onclick()
+   ;({day,key,regions,today:todayUTC()})`,ctx)
+  assert.equal(copied,shared)
+  const valid=hash==='#daily-2024-02-29'||hash==='#level-501'
+  const link=shared.split('\n').at(-1)
+  assert.equal(link,base+(valid?hash:'#daily-'+today))
+  const fresh=vm.runInNewContext(mock+'\n'+src+'\n;({key,regions,done:state.done})',
+   {...ctx,storage:{},location:{hash:new URL(link).hash}})
+  assert.equal(fresh.key,key);assert.equal(fresh.done,false)
+  assert.deepEqual([...fresh.regions],[...regions])
+  if(hash==='#daily-2024-02-29'){
+   assert.equal(day,'2024-02-29')
+   assert.equal(key,'catkin1-2024-02-29')
+   vm.runInNewContext("$('#daily').onclick()",ctx)
+   assert.equal(location.hash,'#daily')
+  }
+ }
+ console.log('Shared and copied puzzle links, dated daily boards and invalid dates passed')
+}
