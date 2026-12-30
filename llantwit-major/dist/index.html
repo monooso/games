@@ -5,12 +5,76 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Llantwit Major · Llanilltud Fawr</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#152329;color:#fff;font:16px system-ui,sans-serif;overflow:hidden;user-select:none}button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;display:inline-flex;align-items:center;justify-content:center;gap:10px}button:hover{background:#ffffff24}button:focus-visible{outline:2px solid #ffc078}svg{height:21px;width:21px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#view:active{cursor:grabbing}#hud{transition:opacity .25s}#hud.off{opacity:0;pointer-events:none}header{position:absolute;inset:0 0 auto;padding:28px 32px 65px;display:flex;justify-content:space-between;align-items:flex-start;background:linear-gradient(#11171b73,transparent);pointer-events:none}#location{text-shadow:0 2px 9px #1319209f}small{font-weight:620;text-transform:uppercase;letter-spacing:.19em;font-size:12px}h1,h2{font:normal 32px/1.12 Georgia,serif;margin:5px 0 0}nav{display:flex;gap:8px;pointer-events:auto}.chip,nav button,#tips,#edge{border-radius:26px;border:1px solid #ffffff45;background:#122022ac;box-shadow:0 2px 13px #1112;backdrop-filter:blur(14px);font-size:14px}nav button{width:44px;height:44px}nav button:hover{background:#182528d9}#mapButton{width:auto;padding:0 17px}kbd{font:500 13px system-ui;border:1px solid #ffffff61;background:#ffffff14;min-width:24px;height:24px;border-radius:5px;display:inline-grid;place-items:center;padding:0 5px}#tips,#edge{position:absolute;bottom:28px;left:50%;padding:11px 20px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;pointer-events:none;white-space:nowrap;transition:opacity .45s}#tips span{display:flex;gap:4px;align-items:center}#tips i{width:1px;height:20px;background:#ffffff45;margin:0 5px}#edge{bottom:100px;opacity:0}#compass{position:absolute;top:31px;left:50%;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 1px 3px #0009)}#joy{display:none;position:absolute;bottom:36px;left:32px;touch-action:none;width:112px;height:112px;border:1px solid #fffa;background:#15222542;border-radius:50%;place-items:center}#stick{width:43px;height:43px;border-radius:50%;background:#ffffffe0;box-shadow:0 2px 14px #0004}#load{position:fixed;inset:0;display:grid;place-content:center;background:#172729;text-align:center;transition:opacity .55s}#load h2{font-size:44px;margin-bottom:22px}#load b{font-weight:400;color:#d1dbd5}#load:after{content:"";margin:24px auto;height:2px;width:56px;background:#edc188;animation:pulse 1.35s infinite alternate}@keyframes pulse{to{width:140px;opacity:.35}}dialog{color:#f4f4ef;background:#162627f5;border:1px solid #ffffff34;padding:26px;border-radius:22px;width:min(92vw,560px);max-height:90dvh;box-shadow:0 15px 80px #0005;user-select:text}dialog::backdrop{background:#10181973;backdrop-filter:blur(6px)}.close{position:absolute;right:17px;top:16px;border-radius:100%;width:40px;height:40px;background:#ffffff0d}p{font-size:16px;line-height:1.55;color:#d8dfda}a{color:#f5cf9c}#routes{width:min(92vw,880px)}#plan{width:100%;display:block;border-radius:12px;margin:20px 0 15px;background:#243a39}#dest{display:flex;flex-wrap:wrap;gap:8px}.chip{padding:10px 14px;border-color:#ffffff36}.chip:hover{background:#ffffff20}.chip b{color:#ffd598}footer{font-size:12px;color:#b7c6c0;margin-top:18px}#help div{margin:15px 0;line-height:1.9}hr{border:0;border-top:1px solid #fff2;margin:20px 0}#touch{display:none}#tips.gone{opacity:0}
-@media(pointer:coarse),(max-width:720px){#joy{display:grid}#tips,#compass{display:none}#touch{display:block;position:absolute;bottom:50px;right:30px;pointer-events:none;font-size:14px;text-shadow:0 1px 4px black}header{padding:18px 16px 40px}h1{font-size:24px}small{font-size:10px}nav{gap:5px}nav button{width:39px;height:39px}#mapButton{padding:0 11px}#edge{bottom:175px}.chip{padding:8px 10px}dialog{padding:18px}}
-@media(max-width:420px){#full{display:none}#mapButton{font-size:0;gap:0}}
+:root{color-scheme:dark;--paper:#fafaff;--gold:#ffbc56;--cold:#80e6ff;--rule:#6c7884;--mono:"Lucida Console","SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:var(--paper);font:16px var(--mono);overflow:hidden;user-select:none}
+button{display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;font:inherit;color:inherit;background:#000;border:1px solid var(--rule);border-radius:0;text-transform:uppercase;letter-spacing:.07em;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button:active{background:var(--paper);color:black}
+@media(hover:hover){button:hover{color:var(--cold);border-color:currentColor}}
+svg{height:20px;width:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:bevel}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+#view:active{cursor:grabbing}
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud.off{visibility:hidden}
+header{position:absolute;inset:max(25px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) auto max(28px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:flex-start}
+#location{padding:4px 9px 4px 14px;border-left:3px solid var(--gold);background:#000e;max-width:40vw}
+small{display:block;color:var(--gold);text-transform:uppercase;letter-spacing:.17em;font-size:12px;font-weight:700}
+h1,h2{font:700 26px/1.14 var(--mono);text-transform:uppercase;letter-spacing:.035em;margin:6px 0 0}
+nav{display:flex;gap:8px;pointer-events:auto}
+nav button,.close{height:44px;width:44px;font-size:14px}
+#mapButton{width:auto;padding:0 15px}
+#compass{position:absolute;left:50%;top:max(31px,env(safe-area-inset-top));transform:translateX(-50%);filter:drop-shadow(1px 1px 1px black)}
+#tips,#edge{position:absolute;bottom:max(29px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;white-space:nowrap;padding:11px 17px;font-size:13px;letter-spacing:.045em;text-transform:uppercase;background:black;border-block:1px solid var(--rule);transition:opacity .3s}
+#tips span{display:flex;gap:4px}
+kbd{font:14px var(--mono);color:var(--cold);background:black;border:1px solid #60727e;display:inline-grid;place-items:center;padding:2px 5px;min-width:24px}
+#tips i{width:1px;height:18px;margin:0 7px;background:var(--rule)}
+#tips.gone,#edge{opacity:0}
+#edge{bottom:94px;color:var(--gold)}
+#joy,#touch{display:none}
+#load{position:fixed;inset:0;background:black;display:grid;place-content:center;gap:14px;padding:24px;transition:opacity .2s}
+#load h2{font-size:clamp(24px,6vw,50px);border-bottom:1px solid var(--gold);padding-bottom:12px}
+#load b{font-weight:400;color:var(--cold);font-size:14px}
+dialog{background:#030507;color:var(--paper);padding:26px;width:min(94vw,620px);max-height:92dvh;border:1px solid var(--paper);user-select:text}
+dialog::backdrop{background:#000c}
+.close{position:absolute;top:16px;right:16px;font-size:20px}
+p,#help div,footer{font:16px/1.55 system-ui,sans-serif;color:#d3d9de}
+#help div{line-height:2.1}
+#help h2{padding-right:44px}
+a,.chip b{color:var(--cold)}
+hr{margin:20px 0;border:0;border-top:1px solid var(--rule)}
+footer{font-size:12px;margin-top:16px}
+#routes{width:min(94vw,800px)}
+#plan{width:100%;display:block;margin-top:18px;cursor:pointer}
+#routes p{font:13px var(--mono);text-transform:uppercase;letter-spacing:.07em}
+#dest{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:13px;min-height:43px;padding:9px 12px;letter-spacing:.015em}
+.chip b{color:var(--gold)}
+@media(pointer:coarse),(max-width:760px){
+ #joy{pointer-events:auto;position:absolute;display:grid;place-items:center;width:112px;height:112px;bottom:max(30px,env(safe-area-inset-bottom));left:max(27px,env(safe-area-inset-left));border:1px solid white;border-radius:50%;background:#000a;touch-action:none}
+ #joy::after,#joy::before{position:absolute;content:"";background:#75808a;width:100%;height:1px;z-index:0}
+ #joy::after{transform:rotate(90deg)}
+ #stick{z-index:1;width:42px;height:42px;border:2px solid var(--cold);border-radius:50%;background:#030709;display:grid;place-items:center}
+ #stick::before{content:"";height:6px;width:6px;background:var(--cold)}
+ #touch{position:absolute;display:block;right:max(20px,env(safe-area-inset-right));bottom:max(52px,env(safe-area-inset-bottom));padding:6px;font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--cold);background:black}
+ #tips,#compass{display:none}
+ header{inset:max(15px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) auto max(14px,env(safe-area-inset-left))}
+ #location{padding:3px 6px 3px 9px;max-width:55vw}
+ h1{font-size:clamp(16px,4.6vw,22px)}
+ h2{font-size:21px}
+ small{font-size:10px}
+ nav{gap:6px}
+ #mapButton{padding:0;width:44px;font-size:0;gap:0}
+ #edge{bottom:165px}
+ dialog{padding:16px}
+ .chip{font-size:12px;gap:6px;padding:8px}
+ .close{right:12px;top:12px}
+}
+@media(max-width:420px){#full{display:none}}
+@media(max-height:500px){#joy{width:96px;height:96px;bottom:16px}#edge{bottom:26px}#plan{max-width:52vw;margin-inline:auto}}
 </style></head>
 <body>
-<canvas id="view" tabindex="0" aria-label="3D walk through Llantwit Major"></canvas>
+<canvas id="view" tabindex="0" aria-label="Wireframe walk through Llantwit Major"></canvas>
 <div id="hud">
 <header><div id="location"><small>Llantwit Major</small><h1 id="here">The Square</h1></div>
 <nav>
@@ -27,8 +91,8 @@
 <p>Follow Church Street downhill from the memorial. Turn left before the churchyard, then left again onto Burial Lane to come back past the Town Hall.</p>
 <div><kbd>W A S D</kbd> Walk &nbsp; <kbd>Shift</kbd> Walk briskly<br>Drag to look, or use the arrow keys to walk and turn.<br><kbd>M</kbd> Map &nbsp; <kbd>R</kbd> Start again &nbsp; <kbd>H</kbd> Hide controls<br>On a touchscreen, use the left pad to walk and swipe elsewhere to look.</div>
 <hr><small>About this reconstruction</small>
-<p>This walk focuses on The Square, the Town Hall car park and the top of Colhugh Street. Roof heights and slopes use the 2022 survey. Façades, materials, signs, vegetation and street furniture are interpretations. The clock is decorative.</p>
-<footer>Street and building data © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap contributors</a> (ODbL) · <a href="town.json" download>Local map data</a><br>Contains <a href="https://datamap.gov.wales/maps/lidar-viewer/" target="_blank">Welsh Government LiDAR</a> data, tile SS9668, 13 January 2022, © Crown copyright, <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank">Open Government Licence v3.0</a>.<br>Architectural references from <a href="https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=13278&lang=en" target="_blank">Cadw</a>, the <a href="https://www.valeofglamorgan.gov.uk/Documents/_Committee%20Reports/Cabinet/2025/25-05-01/Asset-Transfers-Llantwit-Major-TC.pdf#page=10" target="_blank">Town Hall car park plan</a> and the <a href="https://www.valeofglamorgan.gov.uk/Documents/Living/Planning/Conservation/Appraisals/Llantwit_Major_CA_AMP_2010.pdf" target="_blank">Vale of Glamorgan conservation appraisal</a>. CC0 textures and sky from <a href="https://polyhaven.com/" target="_blank">Poly Haven</a>. <a href="flags-LICENSE.txt" target="_blank">Flag Icons</a> · <a href="three-LICENSE.txt" target="_blank">Three.js</a>.</footer></dialog>
-<div id="load"><small>Llanilltud Fawr</small><h2>Llantwit Major</h2><b id="status">Preparing the walk…</b></div>
+<p>This walk focuses on The Square, the Town Hall car park and the top of Colhugh Street. Roof heights and slopes use the 2022 survey. Building outlines use mapped footprints. Windows, signs, trees and street furniture are simplified. The clock is decorative.</p>
+<footer>Street and building data © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap contributors</a> (ODbL) · <a href="town.json" download>Local map data</a><br>Contains <a href="https://datamap.gov.wales/maps/lidar-viewer/" target="_blank">Welsh Government LiDAR</a> data, tile SS9668, 13 January 2022, © Crown copyright, <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank">Open Government Licence v3.0</a>.<br>Architectural references from <a href="https://cadwpublic-api.azurewebsites.net/reports/listedbuilding/FullReport?id=13278&lang=en" target="_blank">Cadw</a>, the <a href="https://www.valeofglamorgan.gov.uk/Documents/_Committee%20Reports/Cabinet/2025/25-05-01/Asset-Transfers-Llantwit-Major-TC.pdf#page=10" target="_blank">Town Hall car park plan</a> and the <a href="https://www.valeofglamorgan.gov.uk/Documents/Living/Planning/Conservation/Appraisals/Llantwit_Major_CA_AMP_2010.pdf" target="_blank">Vale of Glamorgan conservation appraisal</a>. <a href="three-LICENSE.txt" target="_blank">Three.js</a>.</footer></dialog>
+<div id="load"><small>Llanilltud Fawr</small><h2>Llantwit Major</h2><b id="status">Drawing the streets…</b></div>
 <script type="module" src="walk.js"></script>
 </body></html>

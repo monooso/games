@@ -2,27 +2,17 @@ import fs from 'node:fs'
 import * as T from '../dist/three.js'
 import {createTown} from '../dist/world.js'
 globalThis.fetch=async n=>new Response(fs.readFileSync('dist/'+n))
-globalThis.document={createElement:()=>({getContext:()=>new Proxy({},{get:()=>()=>{}})})}
-T.TextureLoader.prototype.load=()=>new T.Texture()
 let scene=new T.Scene()
-let {allowed,h,data}=await createTown(scene,true)
-console.log(scene.children.length,scene.children.reduce((a,b)=>a+b.geometry.attributes.position.count/3,0))
+let {allowed,h,data}=await createTown(scene)
+const [mask,lines]=scene.children
+const n=mask.geometry.attributes.position.count,m=lines.geometry.attributes.position.count
+if(!mask.isMesh||mask.material.colorWrite||!lines.isLineSegments||mask.renderOrder>=lines.renderOrder||lines.material.depthWrite||lines.geometry.attributes.tone.count!==m||n%3||m%2||m<2000)throw Error("Invalid hidden-line geometry")
+console.log(n/3,'occluding triangles and',m/2,'strokes')
 if(process.argv[2]){
  const rx=910,rz=550,a=new Uint8Array(rx*rz)
  for(let j=0;j<rz;j++)for(let i=0;i<rx;i++)a[j*rx+i]=allowed(i/4-165,j/4-53)?255:0
  fs.writeFileSync('map.pgm',Buffer.concat([Buffer.from('P5\n910 550\n255\n'),a]))
 }
-let f=fs.openSync("mesh.bin","w");
-const terrainVertices=scene.children.filter(m=>m.name.startsWith('Terrain ')).reduce((a,m)=>a+m.geometry.attributes.position.count,0);
-fs.writeSync(f,Buffer.from(new Int32Array([terrainVertices/3]).buffer));
-for(let m of scene.children){
- const a=m.geometry.attributes;
- fs.writeSync(f,Buffer.from(new Int32Array([a.position.count]).buffer));
- fs.writeSync(f,Buffer.from(new Float32Array([m.material.color.r]).buffer));
- fs.writeSync(f,m.name.split(" ").pop().padEnd(20));
- for(let attr of [a.position,a.color,a.uv])fs.writeSync(f,new Uint8Array(attr.array.buffer))
-}
-fs.closeSync(f);
 const points=[[-26.8,-10.88],[14,-9],[-13.75,-5.71],[-63,-8],[-110,14],[1,30],[34.9,-18.55]]
 for(let p of points)console.log("Spawn",p,allowed(...p),h(...p));
 if(points.some(p=>!allowed(...p)))throw Error("A start point is obstructed")

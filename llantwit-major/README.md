@@ -2,6 +2,12 @@
 
 The static entry point is dist/index.html. Serve dist over HTTP with WebGL 2 enabled. No remote libraries are required at runtime.
 
+## Wireframe view
+
+The town uses a hidden-line renderer. The first pass writes terrain, roofs, walls and objects to the depth buffer only. The second draws selected white edges on black. Roof ridges, doorways, windows, kerbs, parking bays and a small stroke alphabet are defined independently of the triangles. Secondary strokes fade before the main outline. The two passes are batched into two draw calls. There are no texture, lighting or sky downloads during the walk.
+
+The touchscreen uses the left pad to walk at up to 3 m/s and a swipe elsewhere to turn. The map opens seven starting positions. Keyboard shortcuts include M for the map, H for the overlay and R for the Square.
+
 ## Spatial model
 
 One unit is one metre. X increases east, Z increases south and Y is elevation minus 43 metres. The local origin is 51.4080919° N, 3.4859641° W. Local planar map coordinates use 69,584 metres per degree longitude and 111,255 metres per degree latitude. SS9668 is sampled in British National Grid coordinates with a local affine transform. The 1 m terrain is smoothed to avoid abrupt movement. Scene details and building dimensions are interpretations, especially on the side streets. The scene does not represent a single historical date. Interiors, traffic and object placement are outside this version.
@@ -24,7 +30,7 @@ Sources used alongside the survey and OpenStreetMap include the following.
 
 The shipped data are already processed. For a fresh survey import work in tools/survey with Python, NumPy, SciPy, Shapely 2.2 and GDAL. Save the OpenStreetMap XML extract for -3.492,51.4045,-3.482,51.410 as ll.osm. Use the DataMapWales 2020–23 tile catalogue, tile SS9668, to obtain the DTM and DSM for 13 January 2022. Convert each original GeoTIFF to 1000 by 1000 single-band float32 raw little-endian files dtm.bin and dsm.bin with gdal_translate -of ENVI. Run python build.py there. Recheck all landmark coordinates and walking limits after a data update.
 
-From the project root, node tools/geometry.mjs checks all seven starting points, mesh values, the original 199 m circuit and three routes around the car park and upper Colhugh Street and writes mesh.bin. Rebuild ambient occlusion after geometry changes with g++ -O3 -fopenmp tools/bake.cpp -o bake and ./bake. The client falls back to unbaked lighting if the vertex count changes.
+From the project root, node tools/geometry.mjs checks all seven starting points, mesh values, the original 199 m circuit and three routes around the car park and upper Colhugh Street. It also checks the depth mask and stroke buffers. The textures, flags, lighting data and bake tool belong to the earlier shaded model. The wireframe version no longer uses them.
 
 ## Credits
 
