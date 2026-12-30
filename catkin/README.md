@@ -14,7 +14,7 @@ Place one cat in each row, column and outlined region. Cats cannot touch, even d
 
 **Display settings → Auto-mark** is off by default. Turn it on to mark every empty square sharing a row, column or region with a cat, plus its diagonal neighbours. Removing a cat or switching Auto-mark off leaves your own dots intact. You can still tap an automatic dot to place a cat. Auto-mark costs no hints or stars.
 
-The daily puzzle changes at midnight UTC. Share your time and hint count without revealing the solution. The 525 numbered levels award one star for finishing with hints and two without. Replays keep your best rating. Daily results are separate.
+The daily puzzle changes at midnight UTC. Share and Copy result include your time, hint count and a link to the same puzzle without revealing the solution. Daily links include the UTC date so they still open that puzzle after midnight. Tap Daily to return to today’s puzzle. The 525 numbered levels award one star for finishing with hints and two without. Replays keep your best rating. Daily results are separate.
 
 **Master** adds 25 puzzles beyond Expert on 10 × 10 boards. Open Levels → Master or [play Level 501](https://catkin-daily-paws.well-isle-8075.chatgpt.site/#level-501). The usual rules apply. The 50-second challenge is optional and has no effect on stars.
 
