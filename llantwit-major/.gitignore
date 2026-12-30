@@ -1,0 +1,6 @@
+mesh.bin
+bake
+map.pgm
+__pycache__/
+tools/survey/*.bin
+tools/survey/*.osm
