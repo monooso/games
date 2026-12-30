@@ -1,3 +1,4 @@
+import {buildEast} from './east.js';
 import {buildCourt} from './court.js';
 import {plotter,lettering} from './vector.js';
 import * as T from './three.js';
@@ -8,14 +9,15 @@ export async function createTown(scene){
  // Local seed preserves the positions of the churchyard markers.
  let seed=4193002776;
  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
- function h(x,z){x=clamp(x+235,0,449.99);z=clamp(z+215,0,429.99);const i=floor(z)*451+floor(x),a=x%1,b=z%1;return ((heights[i]*(1-a)+heights[i+1]*a)*(1-b)+(heights[i+451]*(1-a)+heights[i+452]*a)*b)*.001}
+ const stride=data.gridWidth;
+ function h(x,z){x=clamp(x+235,0,stride-1.01);z=clamp(z+215,0,429.99);const i=floor(z)*stride+floor(x),a=x%1,b=z%1;return ((heights[i]*(1-a)+heights[i+1]*a)*(1-b)+(heights[i+stride]*(1-a)+heights[i+stride+1]*a)*b)*.001}
  const colliders=[];
  const {line,path,panel,triangle,circle,finish}=plotter(scene);
  // Keep the full terrain as a depth mask, without any mesh lines.
  let origin=0;
  for(const [name,n] of Object.entries(data.counts)){
   const lift={grass:-.033,walk:.113,road:0,brick:.114,kerb:.127,path:.079,cobble:.153}[name];
-  function point(i){let x=ground[i]/100,z=ground[i+1]/100;return [x,h(x,z)+lift,z]}
+  function point(i){let x=ground[i]/50,z=ground[i+1]/100;return [x,h(x,z)+lift,z]}
   if(lift!==undefined)for(let j=origin;j<origin+n*2;j+=6)triangle(point(j),point(j+2),point(j+4));
   origin+=n*2
  }
@@ -91,7 +93,7 @@ export async function createTown(scene){
  for(let p of data.kerb){
   for(let i=1;i<p.length;i++){
    let [x,z]=p[i-1],[X,Z]=p[i];
-   if(x==X&&(x==-121||x==72)||z==Z&&(z==-62||z==139))continue;
+   if(x==X&&(x==-121||x==486)||z==Z&&(z==-81||z==139))continue;
    let n=Math.ceil(hypot(X-x,Z-z));
    for(let j=0;j<n;j++){
     function edge(t,b){let u=x+(X-x)*t/n,v=z+(Z-z)*t/n;return [u,h(u,v)+b,v]}
@@ -363,11 +365,12 @@ export async function createTown(scene){
  for(let p of [[[-91,1],[-86,9],[-81,18],[-76,17],[-67,15],[-52,11],[-42,8],[-30,3],[-19,-1]],[[-89,25],[-68,21],[-48,16],[-35,12]],[[-23,-16],[-26,-21],[-33,-32],[-37,-41],[-42,-49]],[[-43,-38],[-48,-43]],[[-22.7,-15.4],[-21,-22],[-10,-26]],[[3,-9],[10,-11],[16,-14],[19,-15]]])wall(p,1.27);
 
  const specials=new Set([639195504,639195507,638603813,639195510,639342965,639207138,639326551,639326553,639326554]);
+ buildEast({F,h,line,path,panel,wall,gable,windows,door,chimney,label,lamp,bench,row,parked,stripe,mark,data,specials});
  function generic([id,name,path,top]){
    if(id<0||specials.has(id))return;
    let p=path.slice(0,-1),N=p.length;if(N<3)return;
    let x=p.reduce((s,t)=>s+t[0],0)/N,z=p.reduce((s,t)=>s+t[1],0)/N,y=h(x,z);
-   let near=id==639195505||x<65&&x>-116&&z>-63&&z<36;
+   let near=x>=65&&x<462&&z>-69&&z<33||id==639195505||x<65&&x>-116&&z>-63&&z<36;
    let maxlen=0,a=0,area=0;
    for(let i=0;i<N;i++){
     let [u,v]=p[i],[X,Z]=p[(i+1)%N],l=hypot(X-u,Z-v);
@@ -442,6 +445,11 @@ export async function createTown(scene){
      if(id==639206543&&u>39&&Z<v){
       shop(f,W,'HOWELL INSURANCE');
       continue
+     }
+     if(name&&x>104&&x<205&&W>4&&W<14&&((z<-45&&X>u+3.2)||(z>-45&&X<u-3.2))){
+       shop(f,W,name.toUpperCase());
+       if(e>4.9)for(let n=0;n<Math.round(W/3);n++)windows(f,(n+.5)*W/Math.round(W/3),e-1.2,1.28,1.47);
+       continue
      }
      let n=max(1,floor(W/2.83)),doors=j%2==0&&n>1;
      for(let i=0;i<n;i++){

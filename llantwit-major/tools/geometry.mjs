@@ -9,11 +9,11 @@ const n=mask.geometry.attributes.position.count,m=lines.geometry.attributes.posi
 if(!mask.isMesh||mask.material.colorWrite||!lines.isLineSegments||mask.renderOrder>=lines.renderOrder||lines.material.depthWrite||lines.geometry.attributes.tone.count!==m||n%3||m%2||m<2000)throw Error("Invalid hidden-line geometry")
 console.log(n/3,'occluding triangles and',m/2,'strokes')
 if(process.argv[2]){
- const rx=910,rz=760,a=new Uint8Array(rx*rz)
- for(let j=0;j<rz;j++)for(let i=0;i<rx;i++)a[j*rx+i]=allowed(i/4-165,j/4-53)?255:0
- fs.writeFileSync('map.pgm',Buffer.concat([Buffer.from('P5\n910 760\n255\n'),a]))
+ const rx=2550,rz=816,a=new Uint8Array(rx*rz)
+ for(let j=0;j<rz;j++)for(let i=0;i<rx;i++)a[j*rx+i]=allowed(i/4-165,j/4-76)?255:0
+ fs.writeFileSync('map.pgm',Buffer.concat([Buffer.from('P5\n2550 816\n255\n'),a]))
 }
-const points=[[-26.8,-10.88],[14,-9],[-13.75,-5.71],[-63,-8],[-110,14],[1,30],[34.9,-18.55],[14,115]]
+const points=[[-26.8,-10.88],[14,-9],[-13.75,-5.71],[-63,-8],[-110,14],[1,30],[34.9,-18.55],[14,115],[57.5,-36.96],[231,-27],[408,19.2],[390,82.5]]
 for(let p of points)console.log("Spawn",p,allowed(...p),h(...p));
 if(points.some(p=>!allowed(...p)))throw Error("A start point is obstructed")
 for(const m of scene.children){
@@ -40,3 +40,11 @@ checkRoute([...approach,[14,115],[16.28,117.43]])
 checkRoute([[8,101.01],[3,104],[-4.59,105.65],[-9,95]])
 checkRoute([[-30.56,75.53],[-32.85,98.89],[-33.48,111.41],[-32.88,125.42]])
 if(allowed(0,95)||allowed(-18,96)||allowed(-9,91))throw Error("The walk crosses a Court wall")
+
+// Measured at 10 cm intervals from the end of the Square route via both zebras.
+const street=[[34.9,-18.55],[37.05,-25.22],[40.23,-29.67],[44.21,-32.63],[49.91,-34.72],[54,-36],[57.5,-36.96],[58.39,-37.15],[62.7,-39.3],[73.88,-44.48],[84.11,-48.41],[96.89,-51.56],[105.48,-52.45],[114.57,-51.92],[127.9,-49.76],[136.66,-47.37],[152.79,-42.94],[169.52,-38.64],[184.5,-35.33],[198.84,-32.39],[222.59,-28.28],[231,-27],[265.98,-22.37],[292.38,-17.81],[347.79,-5.35],[353.35,-4.24],[384.45,2.57],[394.25,2.99],[394.67,9.5]]
+checkRoute(street)
+checkRoute([street.at(-1),[402,11.25],[408,19.2],[404,21.6],[409,28],[415.35,29.06]])
+checkRoute([street.at(-1),[389.8,33.9],[385.8,56.31],[391.93,71.51],[390,82.5],[395,77],[404.55,77.74]])
+checkRoute([[404,21.6],[417,18],[431,22],[443,46],[455,62],[447.44,69.39],[431.75,81.55],[418.35,93.92],[409,86],[395,77]])
+if(allowed(419,35)||allowed(400,51)||allowed(420,70)||allowed(80,-40))throw Error("Walk entered an East Street building")
