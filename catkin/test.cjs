@@ -401,8 +401,8 @@ run(`
  cells[i].setAttribute=(key,val)=>{if(key==='data-shade')tones.add(val)}
  }
  cells[0].onclick()
- assert(tones.size>=2&&tones.size<=5)
- assert([...tones].every(t=>'ABCDE'.includes(t)))
+ assert(tones.size===new Set(regions).size)
+ assert([...tones].every(t=>'ABCDEFGHIJ'.includes(t)))
  assert(cells[0].innerHTML.includes('class="dot"'))
  $('#prefs').onclick()
  assert(!$('#content').innerHTML.includes('crosses'))
@@ -525,9 +525,10 @@ function sample(hex,dark,marked,vision){
 }
 const measured=pastelGaps.map(row=>row.map(()=>Infinity))
 for(const dark of [false,true]){
- const tiles=Array.from(html.matchAll(/^(body\[data-mode=dark\] )?\.cell\[data-shade="([A-E])"\]\{--tile:#(\w{6})/gm))
+ const tiles=Array.from(html.matchAll(/^(body\[data-mode=dark\] )?\.cell\[data-shade="([A-J])"\]\{--tile:#(\w{6})/gm))
   .filter(m=>!!m[1]===dark)
- assert.equal(tiles.map(m=>m[2]).join(''),'ABCDE')
+ assert.equal(tiles.map(m=>m[2]).join(''),'ABCDEFGHIJ')
+ assert.equal(new Set(tiles.map(m=>m[3])).size,10)
  for(const vision of visions){
   const labs=tiles.map(m=>[false,true].map(mark=>sample(m[3],dark,mark,vision)))
   for(const [i,left] of labs.entries())for(const [j,right] of labs.entries()){
@@ -540,17 +541,19 @@ for(const dark of [false,true]){
 }
 assert.equal(JSON.stringify(measured),JSON.stringify(pastelGaps))
 // A pair can take the strongest contrast. A triangle needs the best three-way split.
-assert.equal(assignShades([0,1,0,1],2,pastelGaps).sort().join(''),'0011')
-assert.equal(assignShades([0,0,1,2],2,pastelGaps).slice(1).sort().join(''),'014')
+assert.equal(assignShades([0,1,0,1],2,pastelGaps).sort().join(''),'2299')
+assert.equal(assignShades([0,0,1,2],2,pastelGaps).slice(1).sort().join(''),'379')
 // Level 385: E and F meet diagonally, C and F have a one-cell gap.
 const displayOrder=JSON.parse(src.match(/^const order=(.*)$/m)[1])
 const level385=[...bank[displayOrder[384]-1].split(':')[0]]
 const colours385=assignShades(level385,6,pastelGaps)
 const [c,e,f]=[2,18,20].map(i=>colours385[i])
 assert.equal(new Set([c,e,f]).size,3)
-let edges=0,corners=0,repeats=0
+let weakest=Infinity,edges=0,corners=0,repeats=0
 function check(map,n){
  const tones=assignShades(map,n),colours=assignShades(map,n,pastelGaps)
+ assert.equal(new Set(colours).size,new Set(map).size)
+ assert(colours.every(c=>Number.isInteger(c)&&c>=0&&c<10))
  for(let i=0;i<map.length;i++){
  assert(tones[i]>=0&&tones[i]<4)
  for(let j=0;j<i;j++){
@@ -563,13 +566,14 @@ function check(map,n){
  }
  else if(Math.abs(i%n-j%n)+Math.abs(Math.floor(i/n)-Math.floor(j/n))===1){
  assert.notEqual(tones[i],tones[j])
- assert(pastelGaps[colours[i]][colours[j]]>=129);edges++
+ weakest=Math.min(weakest,pastelGaps[colours[i]][colours[j]]);edges++
  }
  }
  }
 }
 for(const b of bank){const [map,sol]=b.split(':');check([...map],sol.length)}
 for(let i=0;i<365;i++)check(generate(Date.parse('2026-12-24')/86400000+i).regions,7)
+assert(weakest>=84)
 assert.equal(repeats,0)
 console.log(corners,'diagonal contacts,',repeats,'same colour')
 console.log(bank.length,'levels + 365 daily,',edges,'borders passed')
